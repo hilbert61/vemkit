@@ -10,10 +10,10 @@ It produces the numerical tables and figures of the book.
 Meshes are handled by the independent package
 [`meshmanager`](https://github.com/hilbert61/meshmanager).
 
-**Status:** early development (version 0.0.4). The polynomial layer,
+**Status:** early development (version 0.0.5). The polynomial layer,
 the quadrature rules, the degrees of freedom and the local element of
-any degree (energy and enhanced L2 projections) are in place; the
-stiffness, mass and load terms follow. The development plan
+any degree (projections, stiffness with three stabilizations, mass and
+load) are in place; the global solver follows. The development plan
 proceeds one step at a time.
 
 ## Installation

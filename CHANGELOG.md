@@ -3,6 +3,16 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.5] - 2026-12-01
+
+Local stiffness, mass and load (Step 6).
+
+### Added
+- `vemkit.stabilization`: Euclidean (`dofi`), diagonal (D-recipe with a
+  floor) and boundary (tangential derivatives plus interior moments)
+  stabilizations; projector `nabla` (default) or `zero`.
+- `LocalElement.consistency`, `stiffness`, `mass`, `load`.
+
 ## [0.0.4] - 2026-12-01
 
 Local element of any degree (Step 5).

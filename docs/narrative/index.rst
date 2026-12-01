@@ -10,3 +10,4 @@ implemented in the package. It grows with the code.
    polynomials
    quadrature
    local2d
+   forms

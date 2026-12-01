@@ -15,6 +15,15 @@ Notation of the book (Chapters 3-5) and of the C++ class ``VEM_Region``:
   (moments for ``|alpha| <= k-2``, ``H pi_nabla_star`` otherwise);
 - ``pi_zero_star = H^{-1} C`` and ``pi_zero = D pi_zero_star``: the
   enhanced ``L^2`` projection.
+
+Local forms (``stiffness``, ``mass``, ``load``):
+
+- ``K = pi_nabla_star^T G~ pi_nabla_star + tau (I - P)^T S0 (I - P)``
+  (``eq:discrete-form-k``), with ``P = pi_nabla`` (default) or
+  ``pi_zero`` (C++ code) and ``S0`` from ``vemkit.stabilization``;
+- ``M = pi_zero_star^T H pi_zero_star + tau |E| (I - pi_zero)^T
+  (I - pi_zero)``;
+- ``F_i = int_E f Pi^0_k phi_i = (pi_zero_star^T int_E f m)_i``.
 """
 
 from __future__ import annotations
@@ -25,7 +34,8 @@ import numpy as np
 
 from .dofs import LocalDofs
 from .polynomials import ScaledMonomials, n_poly
-from .quadrature import gram_matrix, stiffness_gram
+from .quadrature import gram_matrix, region_rule, stiffness_gram
+from .stabilization import consistency_matrix, stabilizing_term
 
 __all__ = ["CONSTANT_CONDITIONS", "LocalElement"]
 
@@ -178,3 +188,66 @@ class LocalElement:
     def degree_slice(self, degree: int) -> slice:
         """Coefficients of the monomials of degree at most ``degree``."""
         return slice(0, n_poly(degree))
+
+    # ------------------------------------------------------------------
+    # local forms
+    # ------------------------------------------------------------------
+    def consistency(self) -> np.ndarray:
+        """``int_E grad Pi phi_i . grad Pi phi_j`` (first term of K)."""
+        return consistency_matrix(self)
+
+    def stiffness(self, stab: str = "dofi", projector: str = "nabla",
+                  tau: float = 1.0, floor: float = 1.0) -> np.ndarray:
+        """Local stiffness matrix of the Laplacian.
+
+        Parameters
+        ----------
+        stab : {"dofi", "diagonal", "boundary"}
+            Stabilization (``vemkit.stabilization``).
+        projector : {"nabla", "zero"}
+            Projection in the stabilizing term: ``I - Pi^nabla``
+            (default, "Basic principles") or ``I - Pi^0`` (C++ code).
+        tau : float
+            Factor of the stabilizing term (C++: ``uR = 1``).
+        floor : float
+            Floor of the diagonal for ``stab="diagonal"``.
+
+        Returns
+        -------
+        ndarray, shape (n_dofs, n_dofs)
+        """
+        return self.consistency() + tau * stabilizing_term(
+            self, stab, projector, floor)
+
+    def mass(self, tau: float = 1.0) -> np.ndarray:
+        """Local mass matrix (enhanced ``L^2`` projection).
+
+        ``pi_zero_star^T H pi_zero_star + tau |E| (I - pi_zero)^T
+        (I - pi_zero)``; the stabilization is the Euclidean product of
+        the dofs scaled by the area (book, Section 11.6).
+        """
+        p = self.pi_zero_star
+        return p.T @ self.H @ p + tau * self.area * stabilizing_term(
+            self, "dofi", "zero")
+
+    def load(self, f, quad_degree: int | None = None) -> np.ndarray:
+        """Local load vector ``int_E f Pi^0_k phi_i``.
+
+        Parameters
+        ----------
+        f : callable
+            ``f(points)`` with ``points`` of shape ``(m, 2)``.
+        quad_degree : int, optional
+            Degree of the centroid sub-triangle rule (default
+            ``2 k + 4``); exact when ``f`` is a polynomial of degree at
+            most ``quad_degree - k``.
+
+        Returns
+        -------
+        ndarray, shape (n_dofs,)
+        """
+        deg = 2 * self.k + 4 if quad_degree is None else int(quad_degree)
+        x, w = region_rule(self.mesh, self.region, deg)
+        moments = (w * np.asarray(f(x), dtype=float)) @ \
+            self.basis.values(x)
+        return self.pi_zero_star.T @ moments

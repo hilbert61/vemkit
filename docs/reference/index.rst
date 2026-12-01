@@ -9,6 +9,7 @@ This part is the manual for users and developers.
    polynomials
    quadrature
    local2d
+   forms
 
 .. automodule:: vemkit
    :members:

@@ -17,4 +17,8 @@ napoleon_numpy_docstring = True
 napoleon_google_docstring = False
 
 exclude_patterns = ["_build"]
+
+# shapes in "Returns" sections such as "(n_dofs,)" are read as type names;
+# names shared by several classes would give ambiguity warnings
+suppress_warnings = ["ref.python"]
 html_theme = "alabaster"

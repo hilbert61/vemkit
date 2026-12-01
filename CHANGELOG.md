@@ -3,6 +3,18 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.4] - 2026-12-01
+
+Local element of any degree (Step 5).
+
+### Added
+- `vemkit.dofs`: `LocalDofs` (local numbering of `VEM_Region`, node
+  coordinates, Gauss-Lobatto edge rules), `GlobalDofs` (global layout of
+  the C++ solver, local-to-global maps, boundary dofs), `dof_values`.
+- `vemkit.local2d`: `LocalElement` with the matrices D, B, G, H, C, the
+  energy projection and the enhanced L2 projection; constant condition
+  by vertex average (default) or boundary mean (k = 1).
+
 ## [0.0.3] - 2026-12-01
 
 Quadrature (Step 4).

@@ -1,5 +1,10 @@
 Narrative
 =========
 
-This part will describe, in prose, the ideas and the algorithms
-implemented in the package. It is written as the code grows.
+This part describes, in prose, the ideas and the algorithms
+implemented in the package. It grows with the code.
+
+.. toctree::
+   :maxdepth: 1
+
+   polynomials

@@ -3,6 +3,19 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.3] - 2026-12-01
+
+Quadrature (Step 4).
+
+### Added
+- `vemkit.quadrature`: Gauss-Legendre and Gauss-Lobatto rules on
+  `[0, 1]` for any number of points, `segment_rule`; collapsed Gauss
+  rule on triangles for any degree, `map_triangle`; centroid
+  sub-triangle rule on polygons (`polygon_rule`, `region_rule`);
+  exact boundary integration of scaled monomials
+  (`monomial_integrals`) and the Gram matrices `gram_matrix` and
+  `stiffness_gram`.
+
 ## [0.0.2] - 2026-12-01
 
 Polynomial layer (Step 3).

@@ -10,9 +10,10 @@ It produces the numerical tables and figures of the book.
 Meshes are handled by the independent package
 [`meshmanager`](https://github.com/hilbert61/meshmanager).
 
-**Status:** early development (version 0.0.2). The polynomial layer
-(scaled monomials and orthonormal bases) is in place; quadrature and
-the local virtual element matrices follow. The development plan
+**Status:** early development (version 0.0.3). The polynomial layer
+(scaled monomials and orthonormal bases) and the quadrature rules on
+segments, triangles and polygons are in place; the local virtual
+element matrices follow. The development plan
 proceeds one step at a time.
 
 ## Installation

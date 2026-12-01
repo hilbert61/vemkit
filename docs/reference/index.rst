@@ -7,6 +7,7 @@ This part is the manual for users and developers.
    :maxdepth: 1
 
    polynomials
+   quadrature
 
 .. automodule:: vemkit
    :members:

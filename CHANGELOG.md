@@ -3,6 +3,21 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.2] - 2026-12-01
+
+Polynomial layer (Step 3).
+
+### Added
+- `vemkit.polynomials`: `n_poly`, `exponents`, `index` (2D and 3D,
+  order of the book); `ScaledMonomials` with values, gradients,
+  Hessians, Laplacians, exact derivative and Laplacian matrices on
+  coefficients, change of centre and scaling, `from_region` for
+  `meshmanager` meshes; `orthonormalize` (modified Gram-Schmidt with two
+  passes, Cholesky, eigenvalue route).
+
+### Changed
+- `meshmanager` dependency pinned to commit `ac96c77` (version 0.0.13).
+
 ## [0.0.1] - 2026-11-29
 
 ### Added

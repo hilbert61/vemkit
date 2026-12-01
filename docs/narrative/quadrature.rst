@@ -38,9 +38,15 @@ into the triangles that join its centroid to each edge, and the
 triangle rule is used on each of them. The construction requires the
 polygon to be star-shaped with respect to the centroid, which holds for
 convex polygons and for most of the nonconvex cells of practical
-meshes. When the condition fails, the function raises an error rather
-than returning negative weights. Integrals of the source term and of
-the error are computed with this rule.
+meshes. When the condition fails, ``polygon_rule`` raises an error
+rather than returning negative weights. The function ``region_rule``,
+which computes the integrals of the source term and of the error, then
+falls back to a triangulation of the polygon by ear clipping. The
+resulting rule is again exact for polynomials of the prescribed degree
+and has positive weights. The fallback is needed, for example, by the
+meshes of nonconvex octagons with a random perturbation of the
+vertices, where most cells of the finer meshes are not star-shaped with
+respect to their centroid.
 
 Integrals of polynomials over a polygon do not need any
 sub-triangulation. A scaled monomial of degree :math:`d` is a
@@ -63,8 +69,7 @@ segment rules are not exact at the next degree. They compare the
 Gauss-Lobatto rules with the formulas of the C++ code. They compare the
 boundary formula with the sub-triangle rule on several polygons and on
 all the cells of Voronoi meshes, remapped quadrilateral meshes,
-triangular meshes and meshes of nonconvex octagons. A cell that is not
-star-shaped with respect to its centroid is checked against a signed
-fan of triangles instead. Finally, the Gram matrices are compared with
+triangular meshes and meshes of nonconvex octagons, including perturbed
+octagons that require the ear-clipping fallback. Finally, the Gram matrices are compared with
 the matrices obtained by quadrature and, on the unit square, with their
 closed form.

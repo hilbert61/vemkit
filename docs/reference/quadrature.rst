@@ -36,7 +36,15 @@ Polygons
   ``degree``; positive weights. ``ValueError`` if clockwise or not
   star-shaped with respect to the centre.
 - ``region_rule(mesh, region, degree)`` -> ``polygon_rule`` with
-  ``mesh.coords_R(region)`` as centre.
+  ``mesh.coords_R(region)`` as centre; falls back to
+  ``triangulated_rule`` if the region is not star-shaped with respect
+  to its centroid (e.g. ``builtin_mesh(811, 8, wx=0.1, wy=0.1)``).
+- ``ear_clipping(vertices)`` -> ``(n - 2, 3)`` int array of
+  counterclockwise triangles of a simple counterclockwise polygon;
+  ``ValueError`` otherwise.
+- ``triangulated_rule(vertices, degree)`` -> ``triangle_rule(degree)``
+  on the ear-clipping triangles; exact to ``degree``; positive
+  weights.
 - ``monomial_integrals(basis, vertices, degree=None)`` -> ``int_E
   m_alpha`` for ``|alpha| <= degree`` (default ``basis.degree``), in the
   order of ``exponents(degree)``; boundary formula

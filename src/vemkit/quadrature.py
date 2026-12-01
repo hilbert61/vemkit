@@ -27,6 +27,7 @@ import scipy.special
 from .polynomials import ScaledMonomials, index
 
 __all__ = [
+    "ear_clipping",
     "gauss_legendre",
     "gauss_lobatto",
     "gram_matrix",
@@ -38,6 +39,7 @@ __all__ = [
     "segment_rule",
     "stiffness_gram",
     "triangle_rule",
+    "triangulated_rule",
 ]
 
 
@@ -233,13 +235,83 @@ def polygon_rule(vertices, degree: int, center=None):
     return np.vstack(pts), np.concatenate(wts)
 
 
+def ear_clipping(vertices) -> np.ndarray:
+    """Triangulation of a simple polygon by ear clipping.
+
+    Parameters
+    ----------
+    vertices : array_like, shape (n, 2)
+        Vertices in counterclockwise order.
+
+    Returns
+    -------
+    ndarray of int, shape (n - 2, 3)
+        Counterclockwise triangles, as indices into ``vertices``.
+    """
+    v = _vertices(vertices)
+    idx = list(range(len(v)))
+    tris = []
+
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    scale = np.ptp(v, axis=0).max() ** 2
+    while len(idx) > 3:
+        for j in range(len(idx)):
+            i0, i1, i2 = idx[j - 1], idx[j], idx[(j + 1) % len(idx)]
+            a, b, c = v[i0], v[i1], v[i2]
+            if cross(a, b, c) <= 1e-14 * scale:
+                continue                        # reflex or flat vertex
+            inside = False
+            for m in idx:
+                if m in (i0, i1, i2):
+                    continue
+                p = v[m]
+                if (cross(a, b, p) >= 0 and cross(b, c, p) >= 0
+                        and cross(c, a, p) >= 0):
+                    inside = True
+                    break
+            if not inside:
+                tris.append((i0, i1, i2))
+                idx.pop(j)
+                break
+        else:
+            raise ValueError("ear clipping failed: the polygon is not "
+                             "simple or not counterclockwise")
+    tris.append(tuple(idx))
+    return np.array(tris, dtype=np.int64)
+
+
+def triangulated_rule(vertices, degree: int):
+    """Rule on a simple polygon from an ear-clipping triangulation.
+
+    Exact for polynomials of degree at most ``degree``; used when the
+    polygon is not star-shaped with respect to its centroid.
+    """
+    v = _vertices(vertices)
+    ref = triangle_rule(degree)
+    pts, wts = [], []
+    for t in ear_clipping(v):
+        p, w = map_triangle(ref, *v[t])
+        pts.append(p)
+        wts.append(w)
+    return np.vstack(pts), np.concatenate(wts)
+
+
 def region_rule(mesh, region: int, degree: int):
     """``polygon_rule`` on a region of a ``meshmanager`` mesh.
 
-    The centre is the centroid ``mesh.coords_R(region)``.
+    The centre is the centroid ``mesh.coords_R(region)``. If the region
+    is not star-shaped with respect to its centroid, the rule falls
+    back to ``triangulated_rule``.
     """
     verts = mesh.coords[mesh.get_regn_vrtx(region)]
-    return polygon_rule(verts, degree, mesh.coords_R(region))
+    try:
+        return polygon_rule(verts, degree, mesh.coords_R(region))
+    except ValueError as err:
+        if "star-shaped" not in str(err):
+            raise
+        return triangulated_rule(verts, degree)
 
 
 def monomial_integrals(basis: ScaledMonomials, vertices,

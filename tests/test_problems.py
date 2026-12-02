@@ -31,9 +31,18 @@ def fd_laplacian(grad, x, h=1e-6):
     return out
 
 
+def fd_hessian(grad, x, h=1e-6):
+    out = np.empty((len(x), 2, 2))
+    for j in range(2):
+        e = np.zeros(2)
+        e[j] = h
+        out[:, :, j] = (grad(x + e) - grad(x - e)) / (2 * h)
+    return out
+
+
 @pytest.mark.parametrize("flag", sorted(FLAGS))
 def test_derivatives_match_finite_differences(flag):
-    u = solution(flag, a=0.7, b=-1.3, c=0.4, m=3)
+    u = solution(flag, a=0.7, b=-1.3, c=0.4, m=3, kxx=1.0, kyy=0.25)
     if flag == 11:
         u = solution(flag, a=0.7, b=2, c=3)
     g = u.gradient(POINTS)
@@ -47,6 +56,11 @@ def test_derivatives_match_finite_differences(flag):
     assert np.allclose(lap, ref, atol=1e-5 * (1 + np.abs(ref).max()))
     assert u.flag == flag
     assert np.allclose(u.source(POINTS), -lap)
+    hess = u.hessian(POINTS)
+    assert hess.shape == (len(POINTS), 2, 2)
+    assert np.allclose(hess, hess.transpose(0, 2, 1))
+    ref = fd_hessian(u.gradient, POINTS)
+    assert np.allclose(hess, ref, atol=1e-5 * (1 + np.abs(ref).max()))
 
 
 def test_known_values():
@@ -61,7 +75,7 @@ def test_known_values():
 @pytest.mark.parametrize("flag", [8, 9])
 def test_harmonic_solutions(flag):
     u = solution(flag)
-    assert np.allclose(u.laplacian(POINTS), 0.0)
+    assert np.allclose(u.laplacian(POINTS), 0.0, atol=1e-12)
     assert np.allclose(fd_laplacian(u.gradient, POINTS), 0.0, atol=1e-5)
 
 
@@ -75,7 +89,9 @@ def test_sum_of_solutions():
 
 def test_unknown_flag():
     with pytest.raises(ValueError):
-        solution(4)
+        solution(12)
+    with pytest.raises(ValueError):
+        solution(4, kxx=-1.0)
     with pytest.raises(ValueError):
         solution(10, m=0)
 
@@ -106,3 +122,46 @@ def test_problem_boundary_selection():
     assert np.allclose(pb.g_neumann(x, [-1.0, 0.0]),
                        -np.exp(0.5))
     assert np.allclose(pb.f(x), -2 * np.exp(0.5))
+
+
+@pytest.mark.parametrize("flag", [4, 5])
+def test_anisotropic_solutions_are_k_harmonic(flag):
+    kxx, kyy = 1.0, 1e-2
+    u = solution(flag, kxx=kxx, kyy=kyy)
+    h = u.hessian(POINTS)
+    scale = np.abs(h).max()
+    assert np.allclose(kxx * h[:, 0, 0] + kyy * h[:, 1, 1], 0.0,
+                       atol=1e-12 * scale)
+
+
+def test_two_layer_solution_vanishes_on_the_outflow_boundary():
+    u = solution(7, kxx=0.1, kyy=0.1)
+    s = np.linspace(0, 1, 7)
+    right = np.column_stack((np.ones_like(s), s))
+    top = np.column_stack((s, np.ones_like(s)))
+    assert np.allclose(u.value(right), 0.0)
+    assert np.allclose(u.value(top), 0.0)
+
+
+def test_elliptic_problem_source_and_flux():
+    from vemkit.coefficients import permeability, reaction, velocity
+    from vemkit.problems import EllipticProblem
+    u = solution(32)
+    tensor = permeability(64)
+    pb = EllipticProblem(u, tensor, velocity(3, 0.5, -1.0), reaction(3))
+
+    def flux(x):
+        return np.einsum("nij,nj->ni", tensor.value(x), u.gradient(x))
+
+    x = POINTS
+    div = fd_laplacian(flux, x)                 # div(K grad u)
+    b = velocity(3, 0.5, -1.0).value(x)
+    ref = -div + (b * u.gradient(x)).sum(axis=1) \
+        + reaction(3).value(x) * u.value(x)
+    assert np.allclose(pb.f(x), ref, atol=1e-5 * np.abs(ref).max())
+    n = np.array([0.6, 0.8])
+    assert np.allclose(pb.g_neumann(x, n), flux(x) @ n)
+    # identity tensor: same data as the Poisson problem
+    pp, pe = PoissonProblem(u), EllipticProblem(u)
+    assert np.allclose(pp.f(x), pe.f(x))
+    assert np.allclose(pp.g_neumann(x, n), pe.g_neumann(x, n))

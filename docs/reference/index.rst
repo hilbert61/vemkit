@@ -11,6 +11,7 @@ This part is the manual for users and developers.
    local2d
    forms
    solver
+   elliptic
 
 .. automodule:: vemkit
    :members:

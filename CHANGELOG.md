@@ -3,6 +3,32 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.7] - 2026-12-02
+
+General second-order elliptic problems (Step 8).
+
+### Added
+- `vemkit.coefficients`: diffusion tensors of the C++ catalogue
+  (`perm_flag` 0, 1, 2, 4, 5, 60-64) with the divergence of their
+  columns; advection and reaction fields of the C++ problems
+  (`pblm_flag` 0, 2, 3); constant fields.
+- `vemkit.elliptic`: L2 projection of the gradient onto P_{k-1},
+  K-weighted diffusion matrix with stabilization scaled by the mean
+  eigenvalue of K (or unscaled, as in the C++ code), advection term in
+  the "ext" (default) and "int" forms, reaction term with optional
+  stabilization, `assemble_elliptic`, `solve_elliptic`.
+- `vemkit.problems.EllipticProblem` (source from the Hessian, conormal
+  Neumann data); solutions 4, 40, 5 (anisotropic) and 7 (boundary
+  layers).
+- `examples/elliptic_convergence.py`.
+
+### Changed
+- `Solution` stores the Hessian instead of the Laplacian
+  (`laplacian()` is now a method); the cross derivative of solution 9
+  is computed (it is zero in the C++ code).
+- `vemkit.solve.solve_with_boundary_conditions` factors out the
+  boundary conditions and the linear solve.
+
 ## [0.0.6] - 2026-12-01
 
 Global 2D Poisson solver (Step 7).

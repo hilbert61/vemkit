@@ -12,3 +12,4 @@ implemented in the package. It grows with the code.
    local2d
    forms
    solver
+   elliptic

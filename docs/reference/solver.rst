@@ -7,15 +7,17 @@ Modules ``vemkit.problems``, ``vemkit.assembly``, ``vemkit.solve``,
 vemkit.problems
 ---------------
 
-- ``Solution(name, value, gradient, laplacian, flag=None)``: frozen
+- ``Solution(name, value, gradient, hessian, flag=None)``: frozen
   dataclass; callables on points ``(n, 2)`` returning ``(n,)``,
-  ``(n, 2)``, ``(n,)``.
+  ``(n, 2)``, ``(n, 2, 2)`` (Hessian since 0.0.7).
 
-  - ``source(x)`` -> ``-laplacian(x)``.
+  - ``laplacian(x)`` -> trace of the Hessian; ``source(x)`` ->
+    ``-laplacian(x)``.
   - ``u + v`` -> sum of two solutions.
 
-- ``solution(flag, a=1, b=1, c=1, m=2)``: C++ catalogue
-  (``soln_flag``, ``soln_a``, ``soln_b``, ``soln_c``, ``soln_m``):
+- ``solution(flag, a=1, b=1, c=1, m=2, kxx=1, kyy=1)``: C++
+  catalogue (``soln_flag``, ``soln_a``, ``soln_b``, ``soln_c``,
+  ``soln_m``, ``perm_kxx``, ``perm_kyy``):
 
   - ``0``: ``a x + b y + c``; ``1``: ``a x^2 + b y^2 + c``;
     ``10``: ``a x^m + b y^m + c``; ``11``: ``a x^b y^c`` (``b``, ``c``
@@ -31,10 +33,14 @@ vemkit.problems
   - ``80``: ``r^0.6``; ``81``: ``r^0.6 + sin sin``; ``82``: ``r^0.6
     sin sin``; ``83``: ``r^0.6 cos cos``.
   - ``9``: ``r^(2/3) sin(2/3 (theta + pi/2))`` (L-shape, harmonic;
-    the C++ ``der_xy`` is not used).
+    correct cross derivative, the C++ ``der_xy`` is zero).
   - ``90``: ``log log(2 / r)``.
-  - Not available (Step 8): ``4``, ``40``, ``5`` (anisotropic,
-    two-zone), ``7`` (advection). ``ValueError`` for an unknown flag.
+  - ``4``: ``exp(-2 pi sqrt(kxx/kyy) y) sin(2 pi x)``; ``40``: flag 4
+    + flag 1; ``5``: ``exp(-2 pi sqrt(kyy/kxx) x) sin(2 pi y)``
+    (harmonic for ``K = diag(kxx, kyy)``).
+  - ``7``: ``(x - exp(2(x-1)/kxx)) (y^2 - exp(3(y-1)/kyy))``
+    (boundary layers, velocity ``(2, 3)``).
+  - ``ValueError`` for an unknown flag or ``kxx, kyy <= 0``.
   - ``FLAGS``: dictionary ``flag -> (description, builder)``.
 
 - ``polynomial_solution(k, seed=0)``: random polynomial of degree

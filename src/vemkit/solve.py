@@ -17,7 +17,12 @@ from .assembly import assemble_poisson, neumann_load
 from .dofs import GlobalDofs
 from .local2d import LocalElement
 
-__all__ = ["DiscreteSolution", "dirichlet_dofs", "solve_poisson"]
+__all__ = [
+    "DiscreteSolution",
+    "dirichlet_dofs",
+    "solve_poisson",
+    "solve_with_boundary_conditions",
+]
 
 
 def dirichlet_dofs(gdofs: GlobalDofs, faces) -> np.ndarray:
@@ -113,6 +118,24 @@ def solve_poisson(mesh, k: int, problem, *, stab: str = "dofi",
                    constant=constant)
     K, F, gdofs = assemble_poisson(  # noqa: N806
         mesh, k, problem.f, quad_degree=quad_degree, **options)
+    u, res = solve_with_boundary_conditions(mesh, K, F, gdofs, problem)
+    return DiscreteSolution(mesh, k, gdofs, u, res, options)
+
+
+def solve_with_boundary_conditions(mesh, K, F, gdofs,  # noqa: N803
+                                   problem):
+    """Impose the boundary conditions and solve the global system.
+
+    Neumann faces add ``int_F g_N v`` to ``F``; the nodal dofs of the
+    Dirichlet faces are eliminated. The reduced system (symmetric or
+    not) is solved by a sparse direct method.
+
+    Returns
+    -------
+    u : ndarray, shape (N,)
+    residual : float
+        Relative residual of the reduced system.
+    """
     d_faces = problem.dirichlet_faces(mesh)
     if len(d_faces) == 0:
         raise ValueError("pure Neumann problems are not supported; "
@@ -130,5 +153,4 @@ def solve_poisson(mesh, k: int, problem, *, stab: str = "dofi",
     u[free] = spla.spsolve(A, rhs)
     nrm = np.linalg.norm(rhs)
     res = np.linalg.norm(A @ u[free] - rhs)
-    return DiscreteSolution(mesh, k, gdofs, u,
-                            res / nrm if nrm > 0 else res, options)
+    return u, (res / nrm if nrm > 0 else res)

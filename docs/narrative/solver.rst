@@ -15,23 +15,23 @@ Model problems
 --------------
 
 An exact solution is an object that returns its value, its gradient
-and its Laplacian at an array of points. The source term is the
-negative Laplacian, the Dirichlet datum is the value of the solution
-and the Neumann datum is the normal component of its gradient. The
-catalogue reproduces the solutions of the C++ code with the same
-integer flags and the same parameters, so that a test case of the C++
-code can be repeated by giving the same flag. It contains polynomial
-solutions, smooth solutions such as products of sines and the
-exponential :math:`e^{x+y}`, the logarithmic solution with a
-polynomial perturbation, and solutions with limited regularity at the
-origin, among which the harmonic function
-:math:`r^2(\log r\,\sin 2\theta + \theta\cos 2\theta)` and the
-reentrant-corner solution of the L-shaped domain. The solutions with
-anisotropic or discontinuous diffusion are introduced together with
-variable coefficients. A further function returns a polynomial of
-degree :math:`k` with random coefficients, which is the natural
-datum of the patch test. The derivatives of every solution are checked
-against finite differences.
+and its Hessian matrix at an array of points. The source term is the
+negative trace of the Hessian, that is, the negative Laplacian. The
+Dirichlet datum is the value of the solution and the Neumann datum is
+the normal component of its gradient. The catalogue reproduces the
+solutions of the C++ code with the same integer flags and the same
+parameters, so that a test case of the C++ code can be repeated by
+giving the same flag. It contains polynomial solutions, smooth
+solutions such as products of sines and the exponential
+:math:`e^{x+y}`, the logarithmic solution with a polynomial
+perturbation, and solutions with limited regularity at the origin,
+among which the harmonic function :math:`r^2(\log r\,\sin 2\theta +
+\theta\cos 2\theta)` and the reentrant-corner solution of the L-shaped
+domain. The solutions designed for anisotropic diffusion and for
+advection are described with the general elliptic problem. A further
+function returns a polynomial of degree :math:`k` with random
+coefficients, which is the natural datum of the patch test. The
+derivatives of every solution are checked against finite differences.
 
 The problem object pairs an exact solution with a selection of the
 Dirichlet boundary. The selection is a predicate on the midpoints of

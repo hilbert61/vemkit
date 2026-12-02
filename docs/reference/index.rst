@@ -10,6 +10,7 @@ This part is the manual for users and developers.
    quadrature
    local2d
    forms
+   solver
 
 .. automodule:: vemkit
    :members:

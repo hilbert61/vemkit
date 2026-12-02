@@ -3,6 +3,7 @@ from math import comb, factorial, sqrt
 import numpy as np
 import pytest
 from meshmanager.generators import (
+    builtin_mesh,
     nonconvex_octo_mesh,
     quad_mesh,
     tria_mesh,
@@ -11,6 +12,7 @@ from meshmanager.generators import (
 
 from vemkit.polynomials import ScaledMonomials, exponents, n_poly
 from vemkit.quadrature import (
+    ear_clipping,
     gauss_legendre,
     gauss_lobatto,
     gram_matrix,
@@ -22,6 +24,7 @@ from vemkit.quadrature import (
     segment_rule,
     stiffness_gram,
     triangle_rule,
+    triangulated_rule,
 )
 
 RNG = np.random.default_rng(7)
@@ -190,6 +193,40 @@ def test_boundary_formula_nonconvex_and_any_center():
     assert np.allclose(mi, ref, rtol=1e-12, atol=1e-14)
     with pytest.raises(ValueError, match="star-shaped"):
         polygon_rule(NONSTAR, 2)
+    x, w = triangulated_rule(NONSTAR, 6)
+    assert np.all(w > 0)
+    assert np.allclose(w @ m.values(x), ref, rtol=1e-12, atol=1e-14)
+
+
+def test_ear_clipping():
+    tris = ear_clipping(NONSTAR)
+    assert tris.shape == (len(NONSTAR) - 2, 3)
+    area, _ = polygon_area_centroid(NONSTAR)
+    v = np.asarray(NONSTAR, dtype=float)
+    d1, d2 = v[tris[:, 1]] - v[tris[:, 0]], v[tris[:, 2]] - v[tris[:, 0]]
+    a = 0.5 * (d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0])
+    assert np.all(a > 0) and np.isclose(a.sum(), area)
+    with pytest.raises(ValueError, match="ear clipping"):
+        ear_clipping(np.asarray(NONSTAR)[::-1])
+
+
+def test_region_rule_falls_back_on_nonstar_cells():
+    # random map on octagons: some cells are not star-shaped from the
+    # centroid
+    mesh = builtin_mesh(811, 8, wx=0.1, wy=0.1)
+    fallback = 0
+    for r in range(mesh.n_region()):
+        verts = mesh.coords[mesh.get_regn_vrtx(r)]
+        try:
+            polygon_rule(verts, 2, mesh.coords_R(r))
+        except ValueError:
+            fallback += 1
+        x, w = region_rule(mesh, r, 4)
+        assert np.isclose(w.sum(), mesh.get_regn_measure(r))
+        m = ScaledMonomials.from_region(mesh, r, 4)
+        assert np.allclose(w @ m.values(x), monomial_integrals(m, verts),
+                           rtol=1e-12, atol=1e-14)
+    assert fallback > 0
 
 
 def test_polygon_errors():
@@ -219,12 +256,8 @@ def test_mesh_regions(name):
         mi = monomial_integrals(m, verts, 6)
         assert mi[0] == pytest.approx(mesh.get_regn_measure(r))
         assert np.allclose(mi[1:3], 0, atol=1e-14)   # centroid
-        try:
-            x, w = region_rule(mesh, r, 6)
-        except ValueError:      # not star-shaped from the centroid
-            ref = signed_fan_integrals(m, verts, 6)
-        else:
-            ref = w @ ScaledMonomials(m.center, m.h, 6).values(x)
+        x, w = region_rule(mesh, r, 6)
+        ref = w @ ScaledMonomials(m.center, m.h, 6).values(x)
         assert np.allclose(mi, ref, rtol=1e-11, atol=1e-15)
 
 

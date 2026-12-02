@@ -3,6 +3,30 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.6] - 2026-12-01
+
+Global 2D Poisson solver (Step 7).
+
+### Added
+- `vemkit.problems`: exact solutions of the C++ catalogue (flags 0, 1,
+  10, 11, 2, 20, 3, 30, 31, 32, 33, 6, 60, 8, 80-83, 9, 90),
+  `polynomial_solution` for the patch test, `PoissonProblem` with
+  Dirichlet and Neumann boundary parts.
+- `vemkit.assembly`: sparse global stiffness matrix and load vector,
+  Neumann boundary term.
+- `vemkit.solve`: `solve_poisson` (strong Dirichlet conditions by
+  elimination, sparse direct solver), `DiscreteSolution`.
+- `vemkit.errors`: L2 error with the L2 projection and H1 error with
+  the energy projection (defaults; both projections available),
+  vertex maximum error, convergence rates in h and in the number of
+  dofs, text table, CSV and `err.dat` writers (columns of the C++ code).
+- `examples/poisson_convergence.py`: convergence study on the C++ mesh
+  flags or on Voronoi meshes; optional output of the meshes in the
+  Durham format.
+- `vemkit.quadrature`: `ear_clipping`, `triangulated_rule`;
+  `region_rule` falls back to them on cells that are not star-shaped
+  with respect to their centroid.
+
 ## [0.0.5] - 2026-12-01
 
 Local stiffness, mass and load (Step 6).

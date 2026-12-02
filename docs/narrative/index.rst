@@ -11,3 +11,4 @@ implemented in the package. It grows with the code.
    quadrature
    local2d
    forms
+   solver

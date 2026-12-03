@@ -25,13 +25,13 @@ stabilization is the mean eigenvalue ``(1 / (2 |E|)) int_E tr K``
 from __future__ import annotations
 
 import numpy as np
-import scipy.sparse as sp
 
+from .assembly import assemble_global
 from .dofs import GlobalDofs
 from .local2d import LocalElement
 from .polynomials import n_poly
 from .quadrature import region_rule
-from .solve import DiscreteSolution, solve_with_boundary_conditions
+from .solve import DiscreteSolution, solve_local_systems
 from .stabilization import stabilizing_term
 
 __all__ = [
@@ -40,6 +40,7 @@ __all__ = [
     "advection_matrix",
     "assemble_elliptic",
     "diffusion_matrix",
+    "elliptic_local_systems",
     "gradient_projection",
     "reaction_matrix",
     "solve_elliptic",
@@ -201,11 +202,30 @@ def assemble_elliptic(mesh, k: int, problem, *, stab: str = "dofi",
     gdofs : GlobalDofs
     """
     gdofs = GlobalDofs(mesh, k)
-    rows, cols, vals = [], [], []
-    F = np.zeros(gdofs.n_dofs)  # noqa: N806
+    K, F = assemble_global(  # noqa: N806
+        elliptic_local_systems(
+            mesh, k, problem, gdofs, stab=stab, projector=projector,
+            tau=tau, floor=floor, stab_scaling=stab_scaling,
+            advection_form=advection_form, reaction_stab=reaction_stab,
+            constant=constant, quad_degree=quad_degree),
+        gdofs.n_dofs)
+    return K, F, gdofs
+
+
+def elliptic_local_systems(mesh, k: int, problem, gdofs: GlobalDofs, *,
+                           stab: str = "dofi", projector: str = "nabla",
+                           tau: float = 1.0, floor: float = 1.0,
+                           stab_scaling: str = "trace",
+                           advection_form: str = "ext",
+                           reaction_stab: bool = False,
+                           constant: str = "vertex_average",
+                           quad_degree: int | None = None):
+    """Local systems of the general problem, element by element.
+
+    Yields ``(g, ke, fe)`` as ``vemkit.assembly.poisson_local_systems``.
+    """
     for r in range(mesh.n_region()):
         el = LocalElement(mesh, r, k, constant=constant)
-        g = gdofs.local_to_global(r)
         ke = diffusion_matrix(el, problem.diffusion, stab=stab,
                               projector=projector, tau=tau, floor=floor,
                               stab_scaling=stab_scaling,
@@ -216,19 +236,12 @@ def assemble_elliptic(mesh, k: int, problem, *, stab: str = "dofi",
         if problem.reaction is not None:
             ke = ke + reaction_matrix(el, problem.reaction, reaction_stab,
                                       quad_degree)
-        rows.append(np.repeat(g, len(g)))
-        cols.append(np.tile(g, len(g)))
-        vals.append(ke.ravel())
-        np.add.at(F, g, el.load(problem.f, quad_degree))
-    K = sp.coo_matrix(  # noqa: N806
-        (np.concatenate(vals), (np.concatenate(rows),
-                                np.concatenate(cols))),
-        shape=(gdofs.n_dofs, gdofs.n_dofs)).tocsr()
-    K.sum_duplicates()
-    return K, F, gdofs
+        yield (gdofs.local_to_global(r), ke,
+               el.load(problem.f, quad_degree))
 
 
-def solve_elliptic(mesh, k: int, problem, **options) -> DiscreteSolution:
+def solve_elliptic(mesh, k: int, problem, *, condense: bool = False,
+                   **options) -> DiscreteSolution:
     """Solve the general problem with the conforming VEM of degree ``k``.
 
     Parameters
@@ -237,6 +250,8 @@ def solve_elliptic(mesh, k: int, problem, **options) -> DiscreteSolution:
         As in ``assemble_elliptic``; at least one boundary face must be
         Dirichlet. The Neumann data is ``problem.g_neumann`` (conormal
         flux).
+    condense : bool
+        Eliminate the interior moments by static condensation.
     **options
         Keyword options of ``assemble_elliptic``.
 
@@ -244,7 +259,8 @@ def solve_elliptic(mesh, k: int, problem, **options) -> DiscreteSolution:
     -------
     DiscreteSolution
     """
-    K, F, gdofs = assemble_elliptic(mesh, k, problem,  # noqa: N806
-                                    **options)
-    u, res = solve_with_boundary_conditions(mesh, K, F, gdofs, problem)
-    return DiscreteSolution(mesh, k, gdofs, u, res, dict(options))
+    gdofs = GlobalDofs(mesh, k)
+    systems = elliptic_local_systems(mesh, k, problem, gdofs, **options)
+    u, res, info = solve_local_systems(mesh, gdofs, systems, problem,
+                                       condense)
+    return DiscreteSolution(mesh, k, gdofs, u, res, dict(options), info)

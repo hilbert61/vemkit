@@ -12,6 +12,7 @@ This part is the manual for users and developers.
    forms
    solver
    elliptic
+   condensation
 
 .. automodule:: vemkit
    :members:

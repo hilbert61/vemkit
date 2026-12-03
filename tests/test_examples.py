@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 EXAMPLE = Path(__file__).parents[1] / "examples" / "poisson_convergence.py"
 
@@ -32,3 +33,18 @@ def test_elliptic_convergence_example(tmp_path, monkeypatch, capsys):
               "--reac", "1"])
     assert "L2_rel" in capsys.readouterr().out
     assert np.loadtxt(tmp_path / "err.dat").shape == (2, 12)
+
+
+@pytest.mark.parametrize("table", ["dofs", "cond"])
+def test_dof_and_conditioning_example(tmp_path, capsys, table):
+    path = EXAMPLE.parent / "dof_and_conditioning.py"
+    spec = importlib.util.spec_from_file_location("example3", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = tmp_path / "t.csv"
+    mod.main(["--table", table, "--mesh", "quads", "--n", "4", "8",
+              "--kmax", "3", "--out", str(out)])
+    text = capsys.readouterr().out
+    assert ("reduction" in text) == (table == "dofs")
+    lines = out.read_text().splitlines()
+    assert len(lines) == 1 + (3 if table == "dofs" else 6)

@@ -18,10 +18,12 @@ from .local2d import LocalElement
 from .quadrature import gauss_legendre, gauss_lobatto
 
 __all__ = [
+    "assemble_global",
     "assemble_poisson",
     "face_dofs",
     "lagrange_basis",
     "neumann_load",
+    "poisson_local_systems",
 ]
 
 
@@ -113,21 +115,63 @@ def assemble_poisson(mesh, k: int, f=None, *, stab: str = "dofi",
     gdofs : GlobalDofs
     """
     gdofs = GlobalDofs(mesh, k)
-    rows, cols, vals = [], [], []
-    F = np.zeros(gdofs.n_dofs)  # noqa: N806
+    K, F = assemble_global(  # noqa: N806
+        poisson_local_systems(mesh, k, f, gdofs, stab=stab,
+                              projector=projector, tau=tau, floor=floor,
+                              constant=constant, quad_degree=quad_degree),
+        gdofs.n_dofs)
+    return K, F, gdofs
+
+
+def poisson_local_systems(mesh, k: int, f, gdofs: GlobalDofs, *,
+                          stab: str = "dofi", projector: str = "nabla",
+                          tau: float = 1.0, floor: float = 1.0,
+                          constant: str = "vertex_average",
+                          quad_degree: int | None = None):
+    """Local systems of the Poisson problem, element by element.
+
+    Yields
+    ------
+    g : ndarray of int
+        Global indices of the local dofs.
+    ke : ndarray, shape (n, n)
+        Local matrix.
+    fe : ndarray, shape (n,)
+        Local load vector (zero if ``f`` is ``None``).
+    """
     for r in range(mesh.n_region()):
         el = LocalElement(mesh, r, k, constant=constant)
-        g = gdofs.local_to_global(r)
         ke = el.stiffness(stab=stab, projector=projector, tau=tau,
                           floor=floor)
+        fe = el.load(f, quad_degree) if f is not None \
+            else np.zeros(el.n_dofs)
+        yield gdofs.local_to_global(r), ke, fe
+
+
+def assemble_global(local_systems, n: int):
+    """Sum local systems into a sparse matrix and a vector.
+
+    Parameters
+    ----------
+    local_systems : iterable of (g, ke, fe)
+    n : int
+        Global size.
+
+    Returns
+    -------
+    K : scipy.sparse.csr_matrix, shape (n, n)
+    F : ndarray, shape (n,)
+    """
+    rows, cols, vals = [], [], []
+    F = np.zeros(n)  # noqa: N806
+    for g, ke, fe in local_systems:
         rows.append(np.repeat(g, len(g)))
         cols.append(np.tile(g, len(g)))
-        vals.append(ke.ravel())
-        if f is not None:
-            np.add.at(F, g, el.load(f, quad_degree))
+        vals.append(np.asarray(ke).ravel())
+        np.add.at(F, g, fe)
     K = sp.coo_matrix(  # noqa: N806
         (np.concatenate(vals), (np.concatenate(rows),
                                 np.concatenate(cols))),
-        shape=(gdofs.n_dofs, gdofs.n_dofs)).tocsr()
+        shape=(n, n)).tocsr()
     K.sum_duplicates()
-    return K, F, gdofs
+    return K, F

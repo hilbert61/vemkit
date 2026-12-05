@@ -71,13 +71,14 @@ def gradient_projection(el: LocalElement) -> np.ndarray:
         m = basis.values(pts)[:, :n1]                # (k + 1, n1)
         for s in range(2):
             c[s][:, idx] += (w[:, None] * m * normal[s]).T
-    # volume term: -int_E v d_s m_alpha = -|E| sum_beta D[beta, alpha]
-    # (moment beta), with d_s m_alpha in P_{k-2}
+    # volume term: -int_E v d_s p_alpha, with d_s p_alpha in P_{k-2};
+    # the moments int_E v p_beta (|beta| <= k - 2) are the first rows
+    # of C
     if k >= 2:
-        interior = dofs.interior_dofs()
+        n2 = n_poly(k - 2)
         for s in range(2):
             d = basis.derivative_matrix(s, degree=k - 1)    # (n2, n1)
-            c[s][:, interior] -= el.area * d.T
+            c[s] -= d.T @ el.C[:n2]
     h1 = el.H[:n1, :n1]
     return np.stack([np.linalg.solve(h1, c[s]) for s in range(2)])
 
@@ -176,7 +177,9 @@ def assemble_elliptic(mesh, k: int, problem, *, stab: str = "dofi",
                       advection_form: str = "ext",
                       reaction_stab: bool = False,
                       constant: str = "vertex_average",
-                      quad_degree: int | None = None):
+                      quad_degree: int | None = None,
+                      moment_basis: str = "monomial",
+                      projection_basis: str = "monomial"):
     """Global matrix and load vector of the general problem.
 
     Parameters
@@ -189,7 +192,7 @@ def assemble_elliptic(mesh, k: int, problem, *, stab: str = "dofi",
     stab_scaling : {"trace", "none"}
     advection_form : {"ext", "int"}
     reaction_stab : bool
-    constant : str
+    constant, moment_basis, projection_basis : str
         As in ``LocalElement``.
     quad_degree : int, optional
         Degree of the element rule for coefficients and load (default
@@ -207,7 +210,8 @@ def assemble_elliptic(mesh, k: int, problem, *, stab: str = "dofi",
             mesh, k, problem, gdofs, stab=stab, projector=projector,
             tau=tau, floor=floor, stab_scaling=stab_scaling,
             advection_form=advection_form, reaction_stab=reaction_stab,
-            constant=constant, quad_degree=quad_degree),
+            constant=constant, quad_degree=quad_degree,
+            moment_basis=moment_basis, projection_basis=projection_basis),
         gdofs.n_dofs)
     return K, F, gdofs
 
@@ -219,13 +223,17 @@ def elliptic_local_systems(mesh, k: int, problem, gdofs: GlobalDofs, *,
                            advection_form: str = "ext",
                            reaction_stab: bool = False,
                            constant: str = "vertex_average",
-                           quad_degree: int | None = None):
+                           quad_degree: int | None = None,
+                           moment_basis: str = "monomial",
+                           projection_basis: str = "monomial"):
     """Local systems of the general problem, element by element.
 
     Yields ``(g, ke, fe)`` as ``vemkit.assembly.poisson_local_systems``.
     """
     for r in range(mesh.n_region()):
-        el = LocalElement(mesh, r, k, constant=constant)
+        el = LocalElement(mesh, r, k, constant=constant,
+                          moment_basis=moment_basis,
+                          projection_basis=projection_basis)
         ke = diffusion_matrix(el, problem.diffusion, stab=stab,
                               projector=projector, tau=tau, floor=floor,
                               stab_scaling=stab_scaling,

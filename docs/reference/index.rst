@@ -13,6 +13,7 @@ This part is the manual for users and developers.
    solver
    elliptic
    condensation
+   bases
 
 .. automodule:: vemkit
    :members:

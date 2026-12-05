@@ -82,9 +82,12 @@ class DiscreteSolution:
 
     def element(self, region: int) -> LocalElement:
         """Local element of a region (with the solver's options)."""
-        return LocalElement(self.mesh, region, self.k,
-                            constant=self.options.get(
-                                "constant", "vertex_average"))
+        opts = self.options
+        return LocalElement(
+            self.mesh, region, self.k,
+            constant=opts.get("constant", "vertex_average"),
+            moment_basis=opts.get("moment_basis", "monomial"),
+            projection_basis=opts.get("projection_basis", "monomial"))
 
     def projection(self, region: int, kind: str = "zero") -> np.ndarray:
         """Coefficients of ``Pi u_h`` on a region in the scaled monomials.
@@ -108,7 +111,8 @@ def solve_poisson(mesh, k: int, problem, *, stab: str = "dofi",
                   projector: str = "nabla", tau: float = 1.0,
                   floor: float = 1.0, constant: str = "vertex_average",
                   quad_degree: int | None = None,
-                  condense: bool = False) -> DiscreteSolution:
+                  condense: bool = False, moment_basis: str = "monomial",
+                  projection_basis: str = "monomial") -> DiscreteSolution:
     """Solve ``-Delta u = f`` with the conforming VEM of degree ``k``.
 
     Parameters
@@ -124,13 +128,16 @@ def solve_poisson(mesh, k: int, problem, *, stab: str = "dofi",
         Eliminate the interior moments by static condensation
         (``vemkit.condensation``); the solution is the same up to
         round-off.
+    moment_basis, projection_basis : {"monomial", "orthonormal"}
+        As in ``LocalElement``.
 
     Returns
     -------
     DiscreteSolution
     """
     options = dict(stab=stab, projector=projector, tau=tau, floor=floor,
-                   constant=constant)
+                   constant=constant, moment_basis=moment_basis,
+                   projection_basis=projection_basis)
     gdofs = GlobalDofs(mesh, k)
     systems = poisson_local_systems(mesh, k, problem.f, gdofs,
                                     quad_degree=quad_degree, **options)

@@ -46,6 +46,10 @@ def main(argv=None):
     p.add_argument("--n", type=int, nargs="+", default=[4, 8, 16, 32])
     p.add_argument("--stab", default="dofi")
     p.add_argument("--projector", default="nabla")
+    p.add_argument("--moment-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
+    p.add_argument("--projection-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
     p.add_argument("--l2", default="zero")
     p.add_argument("--h1", default="nabla")
     p.add_argument("--out", default="err")
@@ -64,7 +68,9 @@ def main(argv=None):
             folder.mkdir(parents=True, exist_ok=True)
             write_mesh_durham(mesh, folder / f"mesh_{args.mesh}_{n}.mesh")
         sol = solve_poisson(mesh, args.k, PoissonProblem(u),
-                            stab=args.stab, projector=args.projector)
+                            stab=args.stab, projector=args.projector,
+                            moment_basis=args.moment_basis,
+                            projection_basis=args.projection_basis)
         records.append(compute_errors(sol, u, l2=args.l2, h1=args.h1))
     print(f"u = {u.name}, k = {args.k}, mesh = {args.mesh}")
     print(format_table(records))

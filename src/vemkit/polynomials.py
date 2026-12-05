@@ -31,6 +31,7 @@ import scipy.linalg
 
 __all__ = [
     "ScaledMonomials",
+    "TransformedBasis",
     "exponents",
     "index",
     "n_poly",
@@ -372,6 +373,109 @@ class ScaledMonomials:
             for beta, val in terms.items():
                 mat[index(beta), col] += val
         return mat
+
+
+class TransformedBasis:
+    """A polynomial basis written in the scaled monomials.
+
+    ``p_j = sum_a T[a, j] m_a``. ``T`` must be block upper triangular
+    with respect to the degree (as the matrices of ``orthonormalize``
+    with ``"mgs2"`` or ``"cholesky"``), so that the first ``n_poly(d)``
+    functions span ``P_d`` for every ``d``. The interface is that of
+    ``ScaledMonomials``; with ``T = I`` the two coincide.
+
+    Parameters
+    ----------
+    monomials : ScaledMonomials
+    transform : array_like, shape (n_poly, n_poly), optional
+        ``T``; default: the identity.
+    """
+
+    def __init__(self, monomials: ScaledMonomials, transform=None) -> None:
+        self.monomials = monomials
+        n = monomials.n_poly
+        t = np.eye(n) if transform is None else \
+            np.array(transform, dtype=float)
+        if t.shape != (n, n):
+            raise ValueError(f"transform must have shape {(n, n)}")
+        k, dim = monomials.degree, monomials.dim
+        for d in range(k):
+            if np.any(t[n_poly(d, dim):, :n_poly(d, dim)] != 0.0):
+                raise ValueError("transform must be block upper "
+                                 "triangular with respect to the degree")
+        self.T = t
+
+    @property
+    def center(self) -> np.ndarray:
+        """Centre of the monomials."""
+        return self.monomials.center
+
+    @property
+    def h(self) -> float:
+        """Scaling length of the monomials."""
+        return self.monomials.h
+
+    @property
+    def degree(self) -> int:
+        """Maximum degree."""
+        return self.monomials.degree
+
+    @property
+    def dim(self) -> int:
+        """Space dimension."""
+        return self.monomials.dim
+
+    @property
+    def n_poly(self) -> int:
+        """Number of basis functions."""
+        return self.monomials.n_poly
+
+    def _block(self, degree: int) -> np.ndarray:
+        n = n_poly(degree, self.dim) if degree >= 0 else 0
+        return self.T[:n, :n]
+
+    def values(self, points) -> np.ndarray:
+        """Values, shape ``(n, n_poly)``."""
+        return self.monomials.values(points) @ self.T
+
+    def gradients(self, points) -> np.ndarray:
+        """Gradients, shape ``(n, n_poly, dim)``."""
+        return np.einsum("nas,aj->njs", self.monomials.gradients(points),
+                         self.T)
+
+    def hessians(self, points) -> np.ndarray:
+        """Hessians, shape ``(n, n_poly, dim, dim)``."""
+        return np.einsum("nast,aj->njst", self.monomials.hessians(points),
+                         self.T)
+
+    def laplacians(self, points) -> np.ndarray:
+        """Laplacians, shape ``(n, n_poly)``."""
+        return self.monomials.laplacians(points) @ self.T
+
+    def evaluate(self, coeffs, points) -> np.ndarray:
+        """Values of the polynomial with coefficients ``coeffs``."""
+        return self.values(points) @ np.asarray(coeffs, dtype=float)
+
+    def to_monomials(self, coeffs) -> np.ndarray:
+        """Coefficients in the scaled monomials, ``T @ coeffs``."""
+        c = np.asarray(coeffs, dtype=float)
+        return self.T[:len(c), :len(c)] @ c
+
+    def derivative_matrix(self, i: int, degree: int | None = None):
+        """As ``ScaledMonomials.derivative_matrix``, in this basis."""
+        deg = self.degree if degree is None else int(degree)
+        dm = self.monomials.derivative_matrix(i, deg)
+        if dm.shape[0] == 0:
+            return dm
+        return np.linalg.solve(self._block(deg - 1), dm @ self._block(deg))
+
+    def laplacian_matrix(self, degree: int | None = None) -> np.ndarray:
+        """As ``ScaledMonomials.laplacian_matrix``, in this basis."""
+        deg = self.degree if degree is None else int(degree)
+        lm = self.monomials.laplacian_matrix(deg)
+        if lm.shape[0] == 0:
+            return lm
+        return np.linalg.solve(self._block(deg - 2), lm @ self._block(deg))
 
 
 def orthonormalize(gram, method: str = "mgs2") -> np.ndarray:

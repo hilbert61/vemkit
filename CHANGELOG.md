@@ -3,6 +3,26 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.8] - 2026-12-03
+
+Static condensation and diagnostics (Step 9a).
+
+### Added
+- `vemkit.condensation`: element-by-element elimination of the
+  interior moments (Schur complements, recovery); option `condense` of
+  `solve_poisson` and `solve_elliptic` (off by default).
+- `vemkit.diagnostics`: degree-of-freedom counts, reduced global
+  matrix, spectral condition number (eigenvalue ratio, singular values
+  if not symmetric; dense or sparse), local indicators.
+- `DiscreteSolution.info` (system sizes and nonzeros).
+- `examples/dof_and_conditioning.py` (tables of Sections 7.3-7.4).
+
+### Changed
+- Assembly through generators of local systems
+  (`poisson_local_systems`, `elliptic_local_systems`,
+  `assemble_global`); `solve_with_boundary_conditions` returns
+  `(u, residual, stats)` and accepts the skeleton system.
+
 ## [0.0.7] - 2026-12-02
 
 General second-order elliptic problems (Step 8).

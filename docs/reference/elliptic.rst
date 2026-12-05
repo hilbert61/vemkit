@@ -87,7 +87,7 @@ vemkit.elliptic
   ``DiscreteSolution``; sparse LU; ``options`` stored in
   ``DiscreteSolution.options``.
 - ``vemkit.solve.solve_with_boundary_conditions(mesh, K, F, gdofs,
-  problem)`` -> ``(u, residual)``: Neumann load, Dirichlet elimination,
+  problem)`` -> ``(u, residual, stats)``: Neumann load, Dirichlet elimination,
   solve (shared by both solvers).
 
 Comparison with the C++ code (gradient-projector version)

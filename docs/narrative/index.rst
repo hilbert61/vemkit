@@ -13,3 +13,4 @@ implemented in the package. It grows with the code.
    forms
    solver
    elliptic
+   condensation

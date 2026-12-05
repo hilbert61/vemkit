@@ -184,6 +184,8 @@ def local_indicators(el: LocalElement, stiffness=None) -> dict:
 
 def mesh_local_indicators(mesh, k: int,
                           constant: str = "vertex_average",
+                          moment_basis: str = "monomial",
+                          projection_basis: str = "monomial",
                           **stiffness_options) -> dict:
     """``local_indicators`` on every element of a mesh.
 
@@ -194,7 +196,9 @@ def mesh_local_indicators(mesh, k: int,
     """
     out: dict[str, list] = {}
     for r in range(mesh.n_region()):
-        el = LocalElement(mesh, r, k, constant=constant)
+        el = LocalElement(mesh, r, k, constant=constant,
+                          moment_basis=moment_basis,
+                          projection_basis=projection_basis)
         ind = local_indicators(el, el.stiffness(**stiffness_options))
         for key, val in ind.items():
             out.setdefault(key, []).append(val)

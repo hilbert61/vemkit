@@ -14,3 +14,4 @@ implemented in the package. It grows with the code.
    solver
    elliptic
    condensation
+   bases

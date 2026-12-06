@@ -1,0 +1,2 @@
+python 3.13.18, numpy 2.5.5, scipy 1.18.1, vemkit 0.0.8, meshmanager 0.0.13
+solution sin(2 pi x) sin(2 pi y)

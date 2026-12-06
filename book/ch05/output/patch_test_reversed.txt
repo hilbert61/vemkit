@@ -1,0 +1,11 @@
+# patch test with the edge orientation ignored
+# python 3.13.18, numpy 2.5.5, scipy 1.18.1, vemkit 0.0.8, meshmanager 0.0.13
+family k E1_rel E0_rel Einf_rel
+voronoi 3 1.434e-01 5.300e-02 4.889e-02
+voronoi 4 3.183e-01 1.413e-01 1.584e-01
+quads 3 3.029e-01 1.119e-01 8.390e-02
+quads 4 4.556e-01 2.413e-01 2.367e-01
+octagons 3 1.951e-01 6.623e-02 6.103e-02
+octagons 4 3.703e-01 1.785e-01 1.592e-01
+hanging 3 2.485e-01 7.275e-02 6.854e-02
+hanging 4 3.927e-01 1.814e-01 1.645e-01

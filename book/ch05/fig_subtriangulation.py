@@ -2,9 +2,9 @@
 
 (a) Convex pentagon of Figures 1.6 and 3.2 with the fan of triangles
 from its centroid. (b) A cell of the 8 x 8 mesh of nonconvex octagons
-with random perturbation (MeshManager flag 811, wx = wy = 0.1): the
-cell is not star-shaped with respect to its centroid, and the fan
-contains negatively oriented triangles (hatched). (c) Ear-clipping
+of Section 5.7 (``meshes.build("octagons", 1)``): the cell is not
+star-shaped with respect to its centroid, and the fan contains
+negatively oriented triangles (hatched). (c) Ear-clipping
 triangulation of the same cell. The script selects the non-star-shaped
 cell with the most negative sub-triangle.
 
@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 from _style import PENTAGON, TEXTWIDTH_IN, plt
 from matplotlib.patches import Polygon
+from meshes import build
 from meshmanager.build2d import build_mesh2d
-from meshmanager.generators import builtin_mesh
 
 from vemkit.quadrature import ear_clipping
 
@@ -70,7 +70,7 @@ def main():
     draw_cell(axes[0], v)
     axes[0].set_title("(a)", fontsize=8)
 
-    mesh = builtin_mesh(811, 8, wx=0.1, wy=0.1)
+    mesh = build("octagons", 1)
     best, worst = None, 0.0
     for r in range(mesh.n_region()):
         w = mesh.coords[mesh.get_regn_vrtx(r)]

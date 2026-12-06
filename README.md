@@ -10,12 +10,12 @@ It produces the numerical tables and figures of the book.
 Meshes are handled by the independent package
 [`meshmanager`](https://github.com/hilbert61/meshmanager).
 
-**Status:** early development (version 0.0.8). The polynomial layer,
+**Status:** early development (version 0.0.9). The polynomial layer,
 the quadrature rules, the degrees of freedom, the local element of any
 degree, the global solver of the 2D Poisson problem and the solver of
 general second-order problems (variable diffusion tensor, advection and
-reaction), with static condensation and conditioning diagnostics, are
-in place. The development plan proceeds one step at a
+reaction), with static condensation, conditioning diagnostics and orthonormal
+polynomial bases, are in place. The development plan proceeds one step at a
 time.
 
 ## Installation

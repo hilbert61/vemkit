@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.9] - 2026-12-06
+
+Orthonormal polynomial bases (Step 9b).
+
+### Added
+- Options `moment_basis` and `projection_basis` ("monomial" default,
+  "orthonormal") in `LocalElement`, both solvers, assembly, diagnostics
+  and example scripts: orthonormal polynomials for
+  `(1/|E|) int_E p q` by modified Gram-Schmidt twice.
+- `vemkit.polynomials.TransformedBasis`.
+- `LocalElement.monomials`, `H_monomials`, `orthonormal_transform`,
+  `moment_transform`, `dof_values`.
+
+### Changed
+- `LocalElement.basis` is a `TransformedBasis` (the identity transform
+  by default); `vemkit.elliptic.gradient_projection` uses the moments
+  in the projection basis.
+
 ## [0.0.8] - 2026-12-03
 
 Static condensation and diagnostics (Step 9a).

@@ -80,11 +80,17 @@ def main(argv=None):
     p.add_argument("--kmax", type=int, default=5)
     p.add_argument("--stab", default="dofi")
     p.add_argument("--projector", default="nabla")
+    p.add_argument("--moment-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
+    p.add_argument("--projection-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
     p.add_argument("--out", default=None, help="CSV file")
     args = p.parse_args(argv)
 
     problem = PoissonProblem(solution(3))
-    options = dict(stab=args.stab, projector=args.projector)
+    options = dict(stab=args.stab, projector=args.projector,
+                   moment_basis=args.moment_basis,
+                   projection_basis=args.projection_basis)
     if args.table == "dofs":
         mesh = make_mesh(args.mesh, args.n[0], args.wx, args.wy)
         rows = dofs_table(mesh, args.kmax, problem, options)

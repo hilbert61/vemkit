@@ -91,7 +91,9 @@ def neumann_load(mesh, gdofs: GlobalDofs, faces, g_neumann,
 def assemble_poisson(mesh, k: int, f=None, *, stab: str = "dofi",
                      projector: str = "nabla", tau: float = 1.0,
                      floor: float = 1.0, constant: str = "vertex_average",
-                     quad_degree: int | None = None):
+                     quad_degree: int | None = None,
+                     moment_basis: str = "monomial",
+                     projection_basis: str = "monomial"):
     """Global stiffness matrix and load vector of ``-Delta u = f``.
 
     Parameters
@@ -103,7 +105,7 @@ def assemble_poisson(mesh, k: int, f=None, *, stab: str = "dofi",
         Source; ``None`` gives a zero load vector.
     stab, projector, tau, floor
         As in ``LocalElement.stiffness``.
-    constant : str
+    constant, moment_basis, projection_basis : str
         As in ``LocalElement``.
     quad_degree : int, optional
         As in ``LocalElement.load``.
@@ -118,7 +120,9 @@ def assemble_poisson(mesh, k: int, f=None, *, stab: str = "dofi",
     K, F = assemble_global(  # noqa: N806
         poisson_local_systems(mesh, k, f, gdofs, stab=stab,
                               projector=projector, tau=tau, floor=floor,
-                              constant=constant, quad_degree=quad_degree),
+                              constant=constant, quad_degree=quad_degree,
+                              moment_basis=moment_basis,
+                              projection_basis=projection_basis),
         gdofs.n_dofs)
     return K, F, gdofs
 
@@ -127,7 +131,9 @@ def poisson_local_systems(mesh, k: int, f, gdofs: GlobalDofs, *,
                           stab: str = "dofi", projector: str = "nabla",
                           tau: float = 1.0, floor: float = 1.0,
                           constant: str = "vertex_average",
-                          quad_degree: int | None = None):
+                          quad_degree: int | None = None,
+                          moment_basis: str = "monomial",
+                          projection_basis: str = "monomial"):
     """Local systems of the Poisson problem, element by element.
 
     Yields
@@ -140,7 +146,9 @@ def poisson_local_systems(mesh, k: int, f, gdofs: GlobalDofs, *,
         Local load vector (zero if ``f`` is ``None``).
     """
     for r in range(mesh.n_region()):
-        el = LocalElement(mesh, r, k, constant=constant)
+        el = LocalElement(mesh, r, k, constant=constant,
+                          moment_basis=moment_basis,
+                          projection_basis=projection_basis)
         ke = el.stiffness(stab=stab, projector=projector, tau=tau,
                           floor=floor)
         fe = el.load(f, quad_degree) if f is not None \

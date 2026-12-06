@@ -61,6 +61,10 @@ def main(argv=None):
     p.add_argument("--n", type=int, nargs="+", default=[4, 8, 16, 32])
     p.add_argument("--stab", default="dofi")
     p.add_argument("--projector", default="nabla")
+    p.add_argument("--moment-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
+    p.add_argument("--projection-basis", default="monomial",
+                   choices=("monomial", "orthonormal"))
     p.add_argument("--stab-scaling", default="trace")
     p.add_argument("--advection-form", default="ext")
     p.add_argument("--reaction-stab", type=int, default=0)
@@ -91,7 +95,9 @@ def main(argv=None):
                              projector=args.projector,
                              stab_scaling=args.stab_scaling,
                              advection_form=args.advection_form,
-                             reaction_stab=bool(args.reaction_stab))
+                             reaction_stab=bool(args.reaction_stab),
+                             moment_basis=args.moment_basis,
+                             projection_basis=args.projection_basis)
         records.append(compute_errors(sol, u, l2=args.l2, h1=args.h1))
     print(f"u = {u.name}, K = {pb.diffusion.name}, k = {args.k}, "
           f"mesh = {args.mesh}")

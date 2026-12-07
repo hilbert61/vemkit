@@ -5,6 +5,7 @@ Usage::
     python run_conditioning.py h
     python run_conditioning.py k
     python run_conditioning.py small_edges
+    python run_conditioning.py projections
 
 The matrix is the global stiffness matrix of the Poisson problem with
 the Dirichlet unknowns removed (``vemkit.diagnostics.reduced_matrix``),
@@ -29,6 +30,15 @@ k = 1 .. 5; output ``output/cond_k.txt``.
 and ``eps = 10**-1 .. 10**-8``, k = 1, 2, 3, monomial basis, with the
 three stabilizations ``dofi``, ``diagonal`` and ``boundary``; output
 ``output/cond_small_edges.txt``.
+
+``projections``: round-off in the local projections. On every element
+of the Voronoi mesh of Section 5.7 with ``n = 16``, the energy
+projection must reproduce the polynomials of degree k exactly, so
+``Pi^nabla_* D = I`` and ``Pi^0_* D = I``; the largest entry of
+``Pi_* D - I`` over all elements is recorded for k = 1 .. 5, with the
+scaled monomials and with the orthonormal polynomials
+(``projection_basis`` and ``moment_basis``). Output
+``output/projection_roundoff.txt``.
 """
 
 import platform
@@ -44,6 +54,7 @@ from meshmanager.generators import quad_mesh
 
 import vemkit
 from vemkit.diagnostics import global_condition_number
+from vemkit.local2d import LocalElement
 from vemkit.problems import PoissonProblem, solution
 
 OUT = Path(__file__).parent / "output"
@@ -117,10 +128,31 @@ def run_small_edges():
     (OUT / "cond_small_edges.txt").write_text("\n".join(lines) + "\n")
 
 
+def run_projections():
+    """Largest entry of Pi_* D - I over the elements of a Voronoi mesh."""
+    m = section57("voronoi", 16)
+    lines = ["# Voronoi mesh of Section 5.7, n = 16 (256 cells): "
+             "max |Pi_* D - I| over all elements", f"# {versions()}",
+             "basis k pi_nabla pi_zero"]
+    for basis in ("monomial", "orthonormal"):
+        for k in range(1, 6):
+            en = e0 = 0.0
+            for r in range(m.n_region()):
+                el = LocalElement(m, r, k, moment_basis=basis,
+                                  projection_basis=basis)
+                eye = np.eye(el.D.shape[1])
+                en = max(en, np.abs(el.pi_nabla_star @ el.D - eye).max())
+                e0 = max(e0, np.abs(el.pi_zero_star @ el.D - eye).max())
+            lines.append(f"{basis} {k} {en:.3e} {e0:.3e}")
+            print(lines[-1], flush=True)
+    (OUT / "projection_roundoff.txt").write_text("\n".join(lines) + "\n")
+
+
 def main(argv):
     """Dispatch on the first argument."""
     OUT.mkdir(exist_ok=True)
-    jobs = {"h": run_h, "k": run_k, "small_edges": run_small_edges}
+    jobs = {"h": run_h, "k": run_k, "small_edges": run_small_edges,
+            "projections": run_projections}
     if len(argv) != 1 or argv[0] not in jobs:
         raise SystemExit(__doc__)
     jobs[argv[0]]()

@@ -1,0 +1,17 @@
+Function -Laplace(v) = 1, v = 0 on the boundary; P1 on a refined fan triangulation
+hexagon: largest interior angle 275.6405 deg, 1 - pi/omega = 0.3470
+
+pentagon: level, triangles, max|grad v_h|, log2(ratio)
+   4     1280    0.36023 
+   5     5120    0.36796    0.0306
+   6    20480    0.37189    0.0153
+   7    81920    0.37386    0.0076
+   8   327680    0.37486    0.0038
+
+hexagon: level, triangles, max|grad v_h|, log2(ratio)
+   4     1536    1.06370 
+   5     6144    1.37310    0.3683
+   6    24576    1.75806    0.3566
+   7    98304    2.24261    0.3512
+   8   393216    2.85603    0.3488
+

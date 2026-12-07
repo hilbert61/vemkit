@@ -3,6 +3,14 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.10] - 2026-12-07
+
+Mesh quality indicator available (end of Step 10).
+
+### Changed
+- `meshmanager` dependency pinned to commit `2c39661` (version 0.0.14),
+  which adds `meshmanager.quality` (2D mesh quality indicator).
+
 ## [0.0.9] - 2026-12-06
 
 Orthonormal polynomial bases (Step 9b).

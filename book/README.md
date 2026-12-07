@@ -62,6 +62,7 @@ Chapter 5, the scripts must be run from their folder (for example
 | Script | Produces |
 |---|---|
 | `fig_geometry.py` | Figures 8.1 and 8.3, `figs/assumption-examples.pdf`, `figs/fan-triangulation.pdf`; constants quoted in Sections 8.1-8.2 (`output/geometry.txt`) |
+| `fig_pyramid.py` | Figure 8.4, `figs/pyramid-tetrahedra.pdf` (Section 8.8) |
 
 `geometry.py` holds the elementary polygon geometry (diameter, largest
 ball in the kernel by a linear program, fan sub-triangulation,

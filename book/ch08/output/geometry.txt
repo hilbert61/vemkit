@@ -1,0 +1,15 @@
+Elements of Figure 8.1 (h_E diameter; rho_E radius of the largest ball in the kernel)
+
+element                 h_E  rho_E/h_E     q_1  min h_e/h_E  N_E  |dE|/h_E  min angle
+(a) star-shaped      1.4916     0.1700  0.3711       0.3064    7    3.0432      57.30
+(b) U-shaped         3.6056     0.0000  0.0000       0.2774   12    3.3282      90.00
+(c) cut square       1.4142     0.3536  1.0000       0.0600    5    2.8036      90.00
+(d) 24-gon           2.0000     0.4957  1.0000       0.1305   24    3.1326     165.00
+
+Fan sub-triangulation of element (a) from the centre of its largest ball
+  rho = min(rho_E/h_E, min h_e/h_E)       = 0.1700
+  min over T of r_T/h_E                 = 0.0424   (bound rho^2/3 = 0.0096)
+  min over T of h_T/h_E                 = 0.4026   (bound rho     = 0.1700)
+  min over e of dist(x_B, line e)/h_E  = 0.1700   (bound rho_E/h_E = 0.1700)
+  perimeter/h_E                         = 3.0432   (bound 2/(rho_E/h_E) = 11.7637)
+  number of edges                       = 7   (bound 2/rho^2 = 69.2)

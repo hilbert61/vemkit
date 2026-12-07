@@ -3,7 +3,8 @@
 Reads the output of ``run_distortion.py`` and writes
 
 - ``figs/distortion_meshes.pdf``: one mesh of each family, with the
-  cells shaded by the quality indicator rho (white = 1, black = 0):
+  cells shaded by the quality indicator (q_E in the book, rho in the
+  papers; white = 1, black = 0):
   octagons with w = 0.9 and elongated rectangles with A = 8 (both with
   n = 4), small edges with eps = 0.1 and collapsing cells with t = 0.1
   (both with n = 8); the parameters are larger than those of the
@@ -111,7 +112,7 @@ def figure_meshes():
     sm = plt.cm.ScalarMappable(cmap="Greys_r",
                                norm=plt.Normalize(0.0, 1.0))
     cb = fig.colorbar(sm, ax=axes, fraction=0.015, pad=0.01)
-    cb.set_label(r"$\rho$", fontsize=8)
+    cb.set_label(r"$q_{\mathrm{E}}$", fontsize=8)
     cb.ax.tick_params(labelsize=6)
     fig.savefig(FIGS / "distortion_meshes.pdf", bbox_inches="tight",
                 pad_inches=0.02)

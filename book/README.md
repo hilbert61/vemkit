@@ -74,6 +74,7 @@ folder (`cd book/ch08; python fig_geometry.py`).
 | Script | Produces |
 |---|---|
 | `fig_regularity.py` | Figure 9.1, `figs/corner-regularity.pdf`; refinement study of the gradient near a reflex vertex (`output/regularity.txt`) |
+| `fig_quasi.py` | Figure 9.2, `figs/quasi-interpolant.pdf` (Section 9.4) |
 
 `fem_local.py` is the auxiliary linear finite element solver of the
 local problems (fan triangulation refined uniformly), used only for

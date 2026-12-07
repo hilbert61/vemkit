@@ -56,3 +56,14 @@ The distorted mesh families of Section 7.1 and the two families of
 Section 5.7 used in Sections 7.2-7.4 are defined in `meshes.py`. As for
 Chapter 5, the scripts must be run from their folder (for example
 `cd book/ch07; python run_distortion.py sweep`).
+
+## Chapter 8
+
+| Script | Produces |
+|---|---|
+| `fig_geometry.py` | Figures 8.1 and 8.3, `figs/assumption-examples.pdf`, `figs/fan-triangulation.pdf`; constants quoted in Sections 8.1-8.2 (`output/geometry.txt`) |
+
+`geometry.py` holds the elementary polygon geometry (diameter, largest
+ball in the kernel by a linear program, fan sub-triangulation,
+inradius). Figure 8.2 is drawn in TikZ in the book. Run from the
+folder (`cd book/ch08; python fig_geometry.py`).

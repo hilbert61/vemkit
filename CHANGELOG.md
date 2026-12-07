@@ -3,6 +3,13 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.11] - 2026-12-07
+
+### Changed
+- `meshmanager` dependency pinned to commit `00c1d46` (version 0.0.15),
+  which adds the distorted mesh families `small_edge_mesh` and
+  `collapsing_quad_mesh` used in Section 7.1 of the book.
+
 ## [0.0.10] - 2026-12-07
 
 Mesh quality indicator available (end of Step 10).

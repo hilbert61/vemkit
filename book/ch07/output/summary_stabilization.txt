@@ -1,0 +1,177 @@
+# stabilizations and projectors, finest mesh (n = 32):
+# E1, E0 and rate of E1 between the last two meshes
+family k stab projector E1 r(E1) E0 E1/E1_ref E0/E0_ref
+voronoi 1 dofi nabla 8.057e-02 0.94 5.365e-03 1.000 1.000
+voronoi 1 dofi zero 8.057e-02 0.94 5.365e-03 1.000 1.000
+voronoi 1 diagonal nabla 8.057e-02 0.94 5.365e-03 1.000 1.000
+voronoi 1 diagonal zero 8.057e-02 0.94 5.365e-03 1.000 1.000
+voronoi 1 boundary nabla 8.245e-02 0.99 1.709e-02 1.023 3.185
+voronoi 1 boundary zero 8.245e-02 0.99 1.709e-02 1.023 3.185
+voronoi 2 dofi nabla 3.368e-03 1.91 1.317e-04 1.000 1.000
+voronoi 2 dofi zero 3.368e-03 1.91 1.317e-04 1.000 1.000
+voronoi 2 diagonal nabla 3.370e-03 1.91 1.318e-04 1.000 1.001
+voronoi 2 diagonal zero 3.370e-03 1.91 1.318e-04 1.000 1.001
+voronoi 2 boundary nabla 3.692e-03 1.97 1.571e-04 1.096 1.193
+voronoi 2 boundary zero 3.692e-03 1.97 1.571e-04 1.096 1.193
+voronoi 3 dofi nabla 9.720e-05 2.85 3.076e-06 1.000 1.000
+voronoi 3 dofi zero 9.749e-05 2.85 2.957e-06 1.003 0.961
+voronoi 3 diagonal nabla 9.722e-05 2.85 3.052e-06 1.000 0.992
+voronoi 3 diagonal zero 9.753e-05 2.85 2.961e-06 1.003 0.963
+voronoi 3 boundary nabla 1.145e-04 2.91 4.475e-06 1.178 1.455
+voronoi 3 boundary zero 1.144e-04 2.91 4.435e-06 1.177 1.442
+voronoi 4 dofi nabla 2.146e-06 3.83 6.029e-08 1.000 1.000
+voronoi 4 dofi zero 2.142e-06 3.84 5.158e-08 0.998 0.855
+voronoi 4 diagonal nabla 2.143e-06 3.83 5.768e-08 0.999 0.957
+voronoi 4 diagonal zero 2.145e-06 3.84 5.178e-08 0.999 0.859
+voronoi 4 boundary nabla 2.539e-06 3.87 7.425e-08 1.183 1.231
+voronoi 4 boundary zero 2.621e-06 3.86 7.873e-08 1.221 1.306
+octagons 1 dofi nabla 9.410e-02 0.99 9.860e-03 1.000 1.000
+octagons 1 dofi zero 9.410e-02 0.99 9.860e-03 1.000 1.000
+octagons 1 diagonal nabla 9.410e-02 0.99 9.860e-03 1.000 1.000
+octagons 1 diagonal zero 9.410e-02 0.99 9.860e-03 1.000 1.000
+octagons 1 boundary nabla 1.042e-01 1.17 4.420e-02 1.107 4.482
+octagons 1 boundary zero 1.042e-01 1.17 4.420e-02 1.107 4.482
+octagons 2 dofi nabla 4.915e-03 1.98 2.176e-04 1.000 1.000
+octagons 2 dofi zero 4.915e-03 1.98 2.176e-04 1.000 1.000
+octagons 2 diagonal nabla 4.909e-03 1.98 2.175e-04 0.999 0.999
+octagons 2 diagonal zero 4.909e-03 1.98 2.175e-04 0.999 0.999
+octagons 2 boundary nabla 6.268e-03 1.96 3.823e-04 1.275 1.757
+octagons 2 boundary zero 6.268e-03 1.96 3.823e-04 1.275 1.757
+octagons 3 dofi nabla 1.715e-04 2.98 8.189e-06 1.000 1.000
+octagons 3 dofi zero 1.737e-04 2.98 5.514e-06 1.013 0.673
+octagons 3 diagonal nabla 1.713e-04 2.98 6.513e-06 0.999 0.795
+octagons 3 diagonal zero 1.733e-04 2.98 5.434e-06 1.011 0.664
+octagons 3 boundary nabla 2.119e-04 2.99 9.022e-06 1.236 1.102
+octagons 3 boundary zero 2.120e-04 2.99 8.570e-06 1.236 1.046
+octagons 4 dofi nabla 4.766e-06 3.99 2.174e-07 1.000 1.000
+octagons 4 dofi zero 4.393e-06 3.97 1.157e-07 0.922 0.532
+octagons 4 diagonal nabla 4.599e-06 3.98 1.496e-07 0.965 0.688
+octagons 4 diagonal zero 4.309e-06 3.94 1.193e-07 0.904 0.549
+octagons 4 boundary nabla 5.481e-06 3.99 1.797e-07 1.150 0.827
+octagons 4 boundary zero 5.400e-06 3.99 1.849e-07 1.133 0.850
+
+# small-edge meshes (n = 8): E1 / E1(eps = 0.1) and condition number
+stab k eps E1 ratio cond
+dofi 1 0.1 3.215e-01 1.0000 7.606e+01
+dofi 1 0.01 3.266e-01 1.0156 9.475e+01
+dofi 1 0.001 3.272e-01 1.0175 9.687e+01
+dofi 1 0.0001 3.272e-01 1.0177 9.708e+01
+dofi 1 1e-05 3.272e-01 1.0177 9.710e+01
+dofi 1 1e-06 3.272e-01 1.0177 9.711e+01
+dofi 1 1e-07 3.272e-01 1.0177 9.711e+01
+dofi 1 1e-08 3.272e-01 1.0177 9.711e+01
+dofi 2 0.1 5.995e-02 1.0000 1.119e+03
+dofi 2 0.01 6.092e-02 1.0160 1.373e+03
+dofi 2 0.001 6.108e-02 1.0187 1.407e+03
+dofi 2 0.0001 6.109e-02 1.0190 1.410e+03
+dofi 2 1e-05 6.110e-02 1.0190 1.411e+03
+dofi 2 1e-06 6.110e-02 1.0190 1.411e+03
+dofi 2 1e-07 6.110e-02 1.0190 1.411e+03
+dofi 2 1e-08 6.110e-02 1.0190 1.411e+03
+dofi 3 0.1 7.625e-03 1.0000 8.534e+04
+dofi 3 0.01 7.810e-03 1.0243 1.007e+05
+dofi 3 0.001 7.844e-03 1.0287 1.035e+05
+dofi 3 0.0001 7.847e-03 1.0292 1.038e+05
+dofi 3 1e-05 7.848e-03 1.0292 1.038e+05
+dofi 3 1e-06 7.848e-03 1.0292 1.038e+05
+dofi 3 1e-07 7.848e-03 1.0292 1.038e+05
+dofi 3 1e-08 7.848e-03 1.0292 1.038e+05
+diagonal 1 0.1 3.215e-01 1.0000 7.606e+01
+diagonal 1 0.01 3.266e-01 1.0156 9.475e+01
+diagonal 1 0.001 3.272e-01 1.0175 9.687e+01
+diagonal 1 0.0001 3.272e-01 1.0177 9.708e+01
+diagonal 1 1e-05 3.272e-01 1.0177 9.710e+01
+diagonal 1 1e-06 3.272e-01 1.0177 9.711e+01
+diagonal 1 1e-07 3.272e-01 1.0177 9.711e+01
+diagonal 1 1e-08 3.272e-01 1.0177 9.711e+01
+diagonal 2 0.1 6.002e-02 1.0000 1.139e+03
+diagonal 2 0.01 6.109e-02 1.0179 1.407e+03
+diagonal 2 0.001 6.127e-02 1.0208 1.442e+03
+diagonal 2 0.0001 6.128e-02 1.0211 1.446e+03
+diagonal 2 1e-05 6.129e-02 1.0212 1.446e+03
+diagonal 2 1e-06 6.129e-02 1.0212 1.446e+03
+diagonal 2 1e-07 6.129e-02 1.0212 1.446e+03
+diagonal 2 1e-08 6.129e-02 1.0212 1.446e+03
+diagonal 3 0.1 7.632e-03 1.0000 8.693e+04
+diagonal 3 0.01 7.817e-03 1.0243 1.036e+05
+diagonal 3 0.001 7.851e-03 1.0287 1.065e+05
+diagonal 3 0.0001 7.854e-03 1.0291 1.069e+05
+diagonal 3 1e-05 7.854e-03 1.0292 1.069e+05
+diagonal 3 1e-06 7.854e-03 1.0292 1.069e+05
+diagonal 3 1e-07 7.854e-03 1.0292 1.069e+05
+diagonal 3 1e-08 7.854e-03 1.0292 1.069e+05
+boundary 1 0.1 4.179e-01 1.0000 8.585e+02
+boundary 1 0.01 4.182e-01 1.0007 7.913e+03
+boundary 1 0.001 4.183e-01 1.0008 7.826e+04
+boundary 1 0.0001 4.183e-01 1.0008 7.817e+05
+boundary 1 1e-05 4.183e-01 1.0008 7.817e+06
+boundary 1 1e-06 4.183e-01 1.0008 7.816e+07
+boundary 1 1e-07 4.183e-01 1.0008 7.816e+08
+boundary 1 1e-08 4.183e-01 1.0008 7.816e+09
+boundary 2 0.1 8.970e-02 1.0000 7.303e+03
+boundary 2 0.01 8.970e-02 1.0000 7.159e+04
+boundary 2 0.001 8.970e-02 1.0000 7.154e+05
+boundary 2 0.0001 8.970e-02 1.0000 7.154e+06
+boundary 2 1e-05 8.970e-02 1.0000 7.154e+07
+boundary 2 1e-06 8.970e-02 1.0000 7.154e+08
+boundary 2 1e-07 8.970e-02 1.0000 7.154e+09
+boundary 2 1e-08 8.970e-02 1.0000 7.154e+10
+boundary 3 0.1 1.099e-02 1.0000 3.216e+05
+boundary 3 0.01 1.100e-02 1.0002 3.251e+05
+boundary 3 0.001 1.100e-02 1.0003 1.984e+06
+boundary 3 0.0001 1.100e-02 1.0003 1.984e+07
+boundary 3 1e-05 1.100e-02 1.0003 1.984e+08
+boundary 3 1e-06 1.100e-02 1.0003 1.984e+09
+boundary 3 1e-07 1.100e-02 1.0003 1.984e+10
+boundary 3 1e-08 1.100e-02 1.0003 1.984e+11
+
+# coefficients, uniform squares: E1 on each half, rate between the last two meshes
+case scaling k n E1_left r_left E1_right r_right E0_right
+jump trace 1 8 3.147e-01 nan 3.147e-01 nan 9.835e-02
+jump trace 1 16 1.595e-01 0.98 1.595e-01 0.98 2.457e-02
+jump trace 1 32 8.006e-02 0.99 8.006e-02 0.99 6.139e-03
+jump trace 1 64 4.007e-02 1.00 4.007e-02 1.00 1.535e-03
+jump trace 2 8 5.940e-02 nan 5.940e-02 nan 8.176e-03
+jump trace 2 16 1.512e-02 1.97 1.512e-02 1.97 1.039e-03
+jump trace 2 32 3.796e-03 1.99 3.796e-03 1.99 1.304e-04
+jump trace 2 64 9.500e-04 2.00 9.500e-04 2.00 1.632e-05
+jump trace 3 8 7.520e-03 nan 7.520e-03 nan 9.060e-04
+jump trace 3 16 9.551e-04 2.98 9.551e-04 2.98 5.690e-05
+jump trace 3 32 1.199e-04 2.99 1.199e-04 2.99 3.558e-06
+jump trace 3 64 1.500e-05 3.00 1.500e-05 3.00 2.224e-07
+jump none 1 8 3.147e-01 nan 3.206e-01 nan 7.745e-02
+jump none 1 16 1.595e-01 0.98 1.603e-01 1.00 1.879e-02
+jump none 1 32 8.006e-02 0.99 8.015e-02 1.00 4.663e-03
+jump none 1 64 4.007e-02 1.00 4.008e-02 1.00 1.164e-03
+jump none 2 8 5.940e-02 nan 2.506e-01 nan 7.135e-02
+jump none 2 16 1.512e-02 1.97 1.008e-01 1.31 1.467e-02
+jump none 2 32 3.796e-03 1.99 2.280e-02 2.14 1.627e-03
+jump none 2 64 9.500e-04 2.00 3.405e-03 2.74 1.012e-04
+jump none 3 8 7.520e-03 nan 1.280e-02 nan 1.654e-03
+jump none 3 16 9.551e-04 2.98 2.806e-03 2.19 1.831e-04
+jump none 3 32 1.199e-04 2.99 6.555e-04 2.10 2.143e-05
+jump none 3 64 1.500e-05 3.00 1.452e-04 2.17 2.374e-06
+aniso trace 1 8 3.147e-01 nan 3.147e-01 nan 9.835e-02
+aniso trace 1 16 1.595e-01 0.98 1.595e-01 0.98 2.457e-02
+aniso trace 1 32 8.006e-02 0.99 8.006e-02 0.99 6.139e-03
+aniso trace 1 64 4.007e-02 1.00 4.007e-02 1.00 1.535e-03
+aniso trace 2 8 1.204e-01 nan 1.204e-01 nan 1.760e-02
+aniso trace 2 16 4.842e-02 1.31 4.842e-02 1.31 3.476e-03
+aniso trace 2 32 1.709e-02 1.50 1.709e-02 1.50 6.112e-04
+aniso trace 2 64 4.128e-03 2.05 4.128e-03 2.05 7.369e-05
+aniso trace 3 8 2.595e-02 nan 2.595e-02 nan 3.835e-03
+aniso trace 3 16 5.197e-03 2.32 5.197e-03 2.32 4.294e-04
+aniso trace 3 32 8.682e-04 2.58 8.682e-04 2.58 3.691e-05
+aniso trace 3 64 9.600e-05 3.18 9.600e-05 3.18 2.044e-06
+aniso none 1 8 3.280e-01 nan 3.280e-01 nan 1.569e-01
+aniso none 1 16 1.614e-01 1.02 1.614e-01 1.02 4.086e-02
+aniso none 1 32 8.030e-02 1.01 8.030e-02 1.01 1.032e-02
+aniso none 1 64 4.010e-02 1.00 4.010e-02 1.00 2.586e-03
+aniso none 2 8 1.334e-01 nan 1.334e-01 nan 1.969e-02
+aniso none 2 16 6.221e-02 1.10 6.221e-02 1.10 4.494e-03
+aniso none 2 32 2.593e-02 1.26 2.593e-02 1.26 9.303e-04
+aniso none 2 64 7.858e-03 1.72 7.858e-03 1.72 1.407e-04
+aniso none 3 8 2.483e-02 nan 2.483e-02 nan 3.501e-03
+aniso none 3 16 4.913e-03 2.34 4.913e-03 2.34 3.989e-04
+aniso none 3 32 8.915e-04 2.46 8.915e-04 2.46 3.779e-05
+aniso none 3 64 1.127e-04 2.98 1.127e-04 2.98 2.403e-06

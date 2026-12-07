@@ -17,6 +17,11 @@ number ``n`` of cells along x:
 - ``collapsing``: ``n x n`` trapezoids, one in two with parallel sides
   ``1/n`` and ``p/n`` (``collapsing_quad_mesh``).
 
+Sections 7.2 and 7.3 also use two families of Section 5.7, built by
+``section57(family, n)``: ``voronoi`` (centroidal Voronoi mesh with
+``n**2`` cells, generator seed 1, 20 Lloyd iterations) and
+``octagons`` (as above with ``p = 0.75``, the meshes of Section 5.7).
+
 ``REFINEMENT`` gives the fixed parameter and the levels of the
 refinement study (``n = 4 * 2**l``); ``SWEEP`` gives the parameter
 values of the study at fixed ``n = SWEEP_N``.
@@ -27,6 +32,7 @@ from meshmanager.generators import (
     nonconvex_nonrandom_octo_mesh,
     quad_mesh,
     small_edge_mesh,
+    voronoi_mesh,
 )
 
 FAMILIES = ("octagons", "elongated", "small_edges", "collapsing")
@@ -64,4 +70,13 @@ def build(family: str, n: int, p):
         return small_edge_mesh(n, p)
     if family == "collapsing":
         return collapsing_quad_mesh(n, p)
+    raise ValueError(f"unknown family {family!r}")
+
+
+def section57(family: str, n: int):
+    """Return the mesh of Section 5.7 with ``n`` cells along x."""
+    if family == "voronoi":
+        return voronoi_mesh(n * n, seed=1, lloyd=20)
+    if family == "octagons":
+        return build("octagons", n, 0.75)
     raise ValueError(f"unknown family {family!r}")

@@ -28,3 +28,31 @@ Run a script from the repository root, for example
 The four mesh families of Section 5.7 are defined in `meshes.py`.
 Scripts that import `_style` or `meshes` must be run from
 `book/ch05` (for example `cd book/ch05; python run_tests.py patch`).
+
+## Chapter 6
+
+| Script | Produces |
+|---|---|
+| `fig_polyhedron.py` | Figure 6.1, `figs/polyhedron-face.pdf` |
+| `fig_dofs_3d.py` | Figure 6.2, `figs/dofs-3d.pdf` |
+| `fig_nonplanar.py` | Figure 6.3, `figs/nonplanar-face.pdf` |
+
+The results of Section 6.7 will be added with the three-dimensional
+solver.
+
+## Chapter 7
+
+| Script | Produces |
+|---|---|
+| `run_distortion.py refinement`, `sweep` | refinement at fixed distortion and distortion sweeps (Section 7.1), `output/refine_*`, `output/sweep_*` |
+| `fig_distortion.py` | Figures 7.1-7.2, Table 7.1 (`output/summary_distortion.txt`) |
+| `run_stabilization.py compare`, `tau`, `coefficients` | stabilizations and projectors, factor tau, coefficients (Section 7.2), `output/stab_*`, `output/tau.txt`, `output/coef_*.txt` |
+| `run_conditioning.py h`, `k`, `small_edges`, `projections` | condition numbers and projection round-off (Sections 7.2-7.3), `output/cond_*.txt`, `output/projection_roundoff.txt` |
+| `fig_stabilization.py` | Figures 7.3-7.4, Tables 7.2-7.4 (`output/summary_stabilization.txt`) |
+| `run_practice.py cost`, `condensation`, `quadrature`, `fan` | unknowns and condensation (Section 7.4), pitfalls (Section 7.5), `output/cost.txt`, `output/condensation.txt`, `output/quad_*`, `output/fan.txt` |
+| `fig_cost.py` | Figure 7.5 (uses `../ch05/output/conv_*.csv`), Table 7.5 (`output/summary_practice.txt`) |
+
+The distorted mesh families of Section 7.1 and the two families of
+Section 5.7 used in Sections 7.2-7.4 are defined in `meshes.py`. As for
+Chapter 5, the scripts must be run from their folder (for example
+`cd book/ch07; python run_distortion.py sweep`).

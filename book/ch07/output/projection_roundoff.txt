@@ -1,0 +1,13 @@
+# Voronoi mesh of Section 5.7, n = 16 (256 cells): max |Pi_* D - I| over all elements
+# python 3.13.18, numpy 2.5.5, scipy 1.18.1, vemkit 0.0.11, meshmanager 0.0.15
+basis k pi_nabla pi_zero
+monomial 1 5.447e-16 5.516e-16
+monomial 2 6.706e-15 2.604e-14
+monomial 3 1.793e-14 1.148e-13
+monomial 4 8.322e-13 1.436e-11
+monomial 5 4.009e-12 3.344e-10
+orthonormal 1 4.441e-16 4.441e-16
+orthonormal 2 4.441e-16 7.225e-16
+orthonormal 3 6.023e-15 1.250e-14
+orthonormal 4 6.857e-15 1.295e-14
+orthonormal 5 1.490e-14 8.682e-14

@@ -1,0 +1,141 @@
+# refinement at fixed distortion: finest mesh, rates between
+# the last two meshes (r_h with h_max, r_N with N_dofs^(-1/2))
+family param k ndofs E1 r_h(E1) r_N(E1) E0 r_h(E0) r_N(E0)
+octagons w=0.9 1 12545 5.05e-02 0.99 1.01 3.02e-03 1.98 2.01
+octagons w=0.9 2 33281 1.38e-03 1.99 2.01 3.40e-05 2.99 3.03
+octagons w=0.9 3 58113 2.53e-05 2.99 3.02 6.59e-07 4.00 4.04
+elongated A=8 1 8481 5.71e-02 1.00 1.02 1.61e-03 2.01 2.06
+elongated A=8 2 33345 1.49e-03 2.00 2.02 4.47e-05 3.00 3.03
+elongated A=8 3 66401 2.61e-05 3.00 3.03 5.22e-07 4.00 4.03
+small_edges eps=0.001 1 12545 4.01e-02 1.00 1.02 2.58e-03 1.99 2.02
+small_edges eps=0.001 2 33281 9.51e-04 2.00 2.02 1.64e-05 3.01 3.04
+small_edges eps=0.001 3 58113 1.54e-05 3.00 3.03 2.30e-07 4.01 4.04
+collapsing t=0.01 1 4225 5.02e-02 0.99 1.01 2.36e-03 1.99 2.03
+collapsing t=0.01 2 16641 1.35e-03 1.99 2.01 3.38e-05 2.98 3.01
+collapsing t=0.01 3 33153 2.61e-05 2.99 3.01 5.22e-07 3.98 4.02
+
+# sweeps at n = 8: E1 / E1(first parameter), rho mean/min
+family stab param k E1 ratio rho_mean rho_min
+octagons dofi 0 1 3.147e-01 1.000 0.759 0.759
+octagons dofi 0.25 1 3.203e-01 1.018 0.655 0.596
+octagons dofi 0.5 1 3.367e-01 1.070 0.488 0.362
+octagons dofi 0.75 1 3.633e-01 1.155 0.215 0.000
+octagons dofi 0.9 1 3.839e-01 1.220 0.158 0.000
+octagons dofi 0.99 1 3.980e-01 1.265 0.128 0.000
+octagons dofi 0 2 5.981e-02 1.000 0.759 0.759
+octagons dofi 0.25 2 6.124e-02 1.024 0.655 0.596
+octagons dofi 0.5 2 6.584e-02 1.101 0.488 0.362
+octagons dofi 0.75 2 7.510e-02 1.256 0.215 0.000
+octagons dofi 0.9 2 8.324e-02 1.392 0.158 0.000
+octagons dofi 0.99 2 8.901e-02 1.488 0.128 0.000
+octagons dofi 0 3 7.561e-03 1.000 0.759 0.759
+octagons dofi 0.25 3 7.666e-03 1.014 0.655 0.596
+octagons dofi 0.5 3 8.442e-03 1.116 0.488 0.362
+octagons dofi 0.75 3 1.047e-02 1.384 0.215 0.000
+octagons dofi 0.9 3 1.216e-02 1.608 0.158 0.000
+octagons dofi 0.99 3 1.290e-02 1.706 0.128 0.000
+elongated dofi 1 1 3.147e-01 1.000 0.905 0.905
+elongated dofi 8 1 2.281e-01 0.725 0.790 0.790
+elongated dofi 64 1 2.273e-01 0.722 0.767 0.767
+elongated dofi 512 1 2.274e-01 0.722 0.764 0.764
+elongated dofi 1 2 5.940e-02 1.000 0.905 0.905
+elongated dofi 8 2 2.373e-02 0.400 0.790 0.790
+elongated dofi 64 2 2.291e-02 0.386 0.767 0.767
+elongated dofi 512 2 2.290e-02 0.386 0.764 0.764
+elongated dofi 1 3 7.522e-03 1.000 0.905 0.905
+elongated dofi 8 3 1.667e-03 0.222 0.790 0.790
+elongated dofi 64 3 1.520e-03 0.202 0.767 0.767
+elongated dofi 512 3 1.518e-03 0.202 0.764 0.764
+small_edges dofi 0.1 1 3.215e-01 1.000 0.431 0.431
+small_edges dofi 0.01 1 3.266e-01 1.016 0.362 0.362
+small_edges dofi 0.001 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 0.0001 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 1e-05 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 1e-06 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 1e-07 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 1e-08 1 3.272e-01 1.018 0.354 0.354
+small_edges dofi 0.1 2 5.995e-02 1.000 0.431 0.431
+small_edges dofi 0.01 2 6.092e-02 1.016 0.362 0.362
+small_edges dofi 0.001 2 6.108e-02 1.019 0.354 0.354
+small_edges dofi 0.0001 2 6.109e-02 1.019 0.354 0.354
+small_edges dofi 1e-05 2 6.110e-02 1.019 0.354 0.354
+small_edges dofi 1e-06 2 6.110e-02 1.019 0.354 0.354
+small_edges dofi 1e-07 2 6.110e-02 1.019 0.354 0.354
+small_edges dofi 1e-08 2 6.110e-02 1.019 0.354 0.354
+small_edges dofi 0.1 3 7.625e-03 1.000 0.431 0.431
+small_edges dofi 0.01 3 7.810e-03 1.024 0.362 0.362
+small_edges dofi 0.001 3 7.844e-03 1.029 0.354 0.354
+small_edges dofi 0.0001 3 7.847e-03 1.029 0.354 0.354
+small_edges dofi 1e-05 3 7.848e-03 1.029 0.354 0.354
+small_edges dofi 1e-06 3 7.848e-03 1.029 0.354 0.354
+small_edges dofi 1e-07 3 7.848e-03 1.029 0.354 0.354
+small_edges dofi 1e-08 3 7.848e-03 1.029 0.354 0.354
+small_edges diagonal 0.1 1 3.215e-01 1.000 0.431 0.431
+small_edges diagonal 0.01 1 3.266e-01 1.016 0.362 0.362
+small_edges diagonal 0.001 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 0.0001 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 1e-05 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 1e-06 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 1e-07 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 1e-08 1 3.272e-01 1.018 0.354 0.354
+small_edges diagonal 0.1 2 6.002e-02 1.000 0.431 0.431
+small_edges diagonal 0.01 2 6.109e-02 1.018 0.362 0.362
+small_edges diagonal 0.001 2 6.127e-02 1.021 0.354 0.354
+small_edges diagonal 0.0001 2 6.128e-02 1.021 0.354 0.354
+small_edges diagonal 1e-05 2 6.129e-02 1.021 0.354 0.354
+small_edges diagonal 1e-06 2 6.129e-02 1.021 0.354 0.354
+small_edges diagonal 1e-07 2 6.129e-02 1.021 0.354 0.354
+small_edges diagonal 1e-08 2 6.129e-02 1.021 0.354 0.354
+small_edges diagonal 0.1 3 7.632e-03 1.000 0.431 0.431
+small_edges diagonal 0.01 3 7.817e-03 1.024 0.362 0.362
+small_edges diagonal 0.001 3 7.851e-03 1.029 0.354 0.354
+small_edges diagonal 0.0001 3 7.854e-03 1.029 0.354 0.354
+small_edges diagonal 1e-05 3 7.854e-03 1.029 0.354 0.354
+small_edges diagonal 1e-06 3 7.854e-03 1.029 0.354 0.354
+small_edges diagonal 1e-07 3 7.854e-03 1.029 0.354 0.354
+small_edges diagonal 1e-08 3 7.854e-03 1.029 0.354 0.354
+small_edges boundary 0.1 1 4.179e-01 1.000 0.431 0.431
+small_edges boundary 0.01 1 4.182e-01 1.001 0.362 0.362
+small_edges boundary 0.001 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 0.0001 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 1e-05 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 1e-06 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 1e-07 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 1e-08 1 4.183e-01 1.001 0.354 0.354
+small_edges boundary 0.1 2 8.970e-02 1.000 0.431 0.431
+small_edges boundary 0.01 2 8.970e-02 1.000 0.362 0.362
+small_edges boundary 0.001 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 0.0001 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 1e-05 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 1e-06 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 1e-07 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 1e-08 2 8.970e-02 1.000 0.354 0.354
+small_edges boundary 0.1 3 1.099e-02 1.000 0.431 0.431
+small_edges boundary 0.01 3 1.100e-02 1.000 0.362 0.362
+small_edges boundary 0.001 3 1.100e-02 1.000 0.354 0.354
+small_edges boundary 0.0001 3 1.100e-02 1.000 0.354 0.354
+small_edges boundary 1e-05 3 1.100e-02 1.000 0.354 0.354
+small_edges boundary 1e-06 3 1.100e-02 1.000 0.354 0.354
+small_edges boundary 1e-07 3 1.100e-02 1.000 0.354 0.354
+small_edges boundary 1e-08 3 1.100e-02 1.000 0.354 0.354
+collapsing dofi 1 1 3.147e-01 1.000 0.905 0.905
+collapsing dofi 0.1 1 3.636e-01 1.155 0.836 0.783
+collapsing dofi 0.01 1 3.721e-01 1.182 0.826 0.766
+collapsing dofi 0.001 1 3.729e-01 1.185 0.826 0.764
+collapsing dofi 0.0001 1 3.730e-01 1.185 0.825 0.764
+collapsing dofi 1e-05 1 3.730e-01 1.185 0.825 0.764
+collapsing dofi 1e-06 1 3.730e-01 1.185 0.825 0.764
+collapsing dofi 1 2 5.940e-02 1.000 0.905 0.905
+collapsing dofi 0.1 2 7.626e-02 1.284 0.836 0.783
+collapsing dofi 0.01 2 7.972e-02 1.342 0.826 0.766
+collapsing dofi 0.001 2 8.008e-02 1.348 0.826 0.764
+collapsing dofi 0.0001 2 8.011e-02 1.349 0.825 0.764
+collapsing dofi 1e-05 2 8.012e-02 1.349 0.825 0.764
+collapsing dofi 1e-06 2 8.012e-02 1.349 0.825 0.764
+collapsing dofi 1 3 7.522e-03 1.000 0.905 0.905
+collapsing dofi 0.1 3 1.149e-02 1.527 0.836 0.783
+collapsing dofi 0.01 3 1.229e-02 1.634 0.826 0.766
+collapsing dofi 0.001 3 1.237e-02 1.645 0.826 0.764
+collapsing dofi 0.0001 3 1.238e-02 1.646 0.825 0.764
+collapsing dofi 1e-05 3 1.238e-02 1.646 0.825 0.764
+collapsing dofi 1e-06 3 1.238e-02 1.646 0.825 0.764

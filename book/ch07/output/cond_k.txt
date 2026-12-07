@@ -1,0 +1,23 @@
+# Voronoi mesh of Section 5.7, n = 16 (256 cells), stab dofi on I - Pi^nabla
+# python 3.13.18, numpy 2.5.5, scipy 1.18.1, vemkit 0.0.11, meshmanager 0.0.15
+variant k cond
+monomial 1 1.152235e+02
+orthonormal 1 1.152235e+02
+monomial-condensed 1 1.152235e+02
+orthonormal-condensed 1 1.152235e+02
+monomial 2 3.106016e+03
+orthonormal 2 3.106016e+03
+monomial-condensed 2 3.108273e+02
+orthonormal-condensed 2 3.108273e+02
+monomial 3 6.250538e+05
+orthonormal 3 1.389091e+04
+monomial-condensed 3 4.625031e+02
+orthonormal-condensed 3 4.625332e+02
+monomial 4 9.931990e+07
+orthonormal 4 4.699205e+04
+monomial-condensed 4 6.496237e+02
+orthonormal-condensed 4 6.496592e+02
+monomial 5 1.270462e+10
+orthonormal 5 1.243698e+05
+monomial-condensed 5 7.744547e+02
+orthonormal-condensed 5 7.744980e+02

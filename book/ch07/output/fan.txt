@@ -1,0 +1,5 @@
+# nonconvex octagons, n = 8, fan rule of degree 8 from the centroid on the elements not star-shaped w.r.t. it
+# python 3.13.18, numpy 2.5.5, scipy 1.18.1, vemkit 0.0.11, meshmanager 0.0.15
+delta n_elements n_bad neg_weight_frac outside_frac max_rel_err_monomials max_rel_err_sinsin
+0.375 64 60 0.2333 0.1272 5.063e-15 3.679e-11
+0.45 64 60 0.2333 0.1726 9.418e-15 5.185e-11

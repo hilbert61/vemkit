@@ -68,3 +68,14 @@ Chapter 5, the scripts must be run from their folder (for example
 ball in the kernel by a linear program, fan sub-triangulation,
 inradius). Figure 8.2 is drawn in TikZ in the book. Run from the
 folder (`cd book/ch08; python fig_geometry.py`).
+
+## Chapter 9
+
+| Script | Produces |
+|---|---|
+| `fig_regularity.py` | Figure 9.1, `figs/corner-regularity.pdf`; refinement study of the gradient near a reflex vertex (`output/regularity.txt`) |
+
+`fem_local.py` is the auxiliary linear finite element solver of the
+local problems (fan triangulation refined uniformly), used only for
+figures. The script imports `geometry.py` from `book/ch08`. Run from the
+folder (`cd book/ch09; python fig_regularity.py`).

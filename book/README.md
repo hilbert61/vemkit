@@ -86,6 +86,7 @@ folder (`cd book/ch09; python fig_regularity.py`).
 | Script | Produces |
 |---|---|
 | `fig_stability_constants.py` | Figure 11.1, `figs/stability-constants.pdf`; computed constants of the dofi stabilization (Section 11.2), `output/stability_constants.txt` (about 8 minutes) |
+| `fig_stabilization_compare.py` | Figure 11.2, `figs/stabilization-compare.pdf`; computed constants of the dofi, diagonal and boundary stabilizations (Sections 11.3-11.4), `output/stabilization_compare.txt` (about 3 minutes) |
 
 `virtual_fem.py` reconstructs the local basis functions of degree `k`
 (original or enhanced space) by linear finite elements on a refined fan

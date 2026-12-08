@@ -1,0 +1,31 @@
+Constants of three stabilizations, Section 11.3-11.4 (Figure 11.2)
+enhanced space, kernel of Pi^nabla_k; refinements 7 and 8; extrapolated = fine + (fine - coarse) / 3
+columns: c_*  c^*  c^*/c_*  (extrapolated), then relative change coarse -> fine of c_* and c^*
+
+(a) regular pentagon
+  k=1  dofi         1.1750    1.1750      1.00    0.0000  0.0000
+  k=1  diagonal     1.1750    1.1750      1.00    0.0000  0.0000
+  k=1  boundary     6.8788    6.8788      1.00    0.0000  0.0000
+  k=2  dofi         0.7132    1.0843      1.52    0.0001  0.0002
+  k=2  diagonal     0.7328    1.1140      1.52    0.0001  0.0002
+  k=2  boundary     6.5631   16.8428      2.57    0.0001  0.0002
+  k=3  dofi         0.0959    0.9369      9.77    0.0003  0.0002
+  k=3  diagonal     0.1347    0.9479      7.04    0.0003  0.0002
+  k=3  boundary     1.1745   24.6573     20.99    0.0003  0.0006
+  k=4  dofi         0.0694    1.0729     15.46    0.0005  0.0022
+  k=4  diagonal     0.1001    1.1427     11.41    0.0005  0.0022
+  k=4  boundary     1.0036   44.3973     44.24    0.0005  0.0021
+
+(b) stretched hexagon, k = 2 (aspect ratio a)
+  a=1  dofi         0.4639    1.2079      2.60    0.0000  0.0001
+  a=1  diagonal     0.4639    1.2079      2.60    0.0000  0.0001
+  a=1  boundary     4.9487   20.3169      4.11    0.0000  0.0004
+  a=2  dofi         0.3656    1.2388      3.39    0.0000  0.0003
+  a=2  diagonal     0.4141    1.2388      2.99    0.0000  0.0003
+  a=2  boundary     5.2357   28.7309      5.49    0.0000  0.0006
+  a=4  dofi         0.2125    1.5712      7.40    0.0000  0.0016
+  a=4  diagonal     0.2587    1.5712      6.07    0.0001  0.0016
+  a=4  boundary     3.5344   45.7143     12.93    0.0000  0.0016
+  a=8  dofi         0.1108    2.3954     21.62    0.0000  0.0079
+  a=8  diagonal     0.1613    2.6450     16.40    0.0001  0.0079
+  a=8  boundary     1.9366   75.0189     38.74    0.0000  0.0080

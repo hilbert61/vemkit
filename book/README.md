@@ -80,3 +80,15 @@ folder (`cd book/ch08; python fig_geometry.py`).
 local problems (fan triangulation refined uniformly), used only for
 figures. The script imports `geometry.py` from `book/ch08`. Run from the
 folder (`cd book/ch09; python fig_regularity.py`).
+
+## Chapter 11
+
+| Script | Produces |
+|---|---|
+| `fig_stability_constants.py` | Figure 11.1, `figs/stability-constants.pdf`; computed constants of the dofi stabilization (Section 11.2), `output/stability_constants.txt` (about 8 minutes) |
+
+`virtual_fem.py` reconstructs the local basis functions of degree `k`
+(original or enhanced space) by linear finite elements on a refined fan
+triangulation, with Lagrange multipliers for the moment conditions, and
+returns their exact energies. It is used only for figures. Run from the
+folder (`cd book/ch11; python fig_stability_constants.py`).

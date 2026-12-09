@@ -30,6 +30,7 @@ __all__ = [
     "EllipticProblem",
     "PoissonProblem",
     "Solution",
+    "lshape_solution",
     "polynomial_solution",
     "solution",
 ]
@@ -486,6 +487,45 @@ def solution(flag: int, a: float = 1.0, b: float = 1.0, c: float = 1.0,
              kyy=float(kyy))
     sol = build(p)
     return Solution(name, sol.value, sol.gradient, sol.hessian, flag)
+
+
+def lshape_solution() -> Solution:
+    """Corner singularity of the L-shaped domain of ``meshmanager``.
+
+    ``u = r^(2/3) sin(2 theta / 3)`` with ``theta`` in ``[0, 2 pi)``
+    measured from the positive x-axis. It is harmonic and vanishes on
+    the two edges at the reentrant corner of
+    ``meshmanager.generators.lshaped_domain_mesh``, whose domain is
+    ``(-1, 1)^2`` minus ``[0, 1] x [-1, 0]``; it belongs to
+    ``H^(1+t)`` only for ``t < 2/3``. (The catalogue solution of flag 9
+    is the same function for the L-shape without the third quadrant.)
+
+    Returns
+    -------
+    Solution
+    """
+    def polar(x):
+        X, Y = _xy(x)  # noqa: N806
+        return (np.sqrt(X * X + Y * Y) + _EPS,
+                np.mod(np.arctan2(Y, X), 2.0 * np.pi))
+
+    def value(x):
+        r, t = polar(x)
+        return r ** (2.0 / 3.0) * np.sin(2.0 / 3.0 * t)
+
+    def gradient(x):
+        r, t = polar(x)
+        s = 2.0 / 3.0 * r ** (-1.0 / 3.0)
+        return _vec(-s * np.sin(t / 3.0), s * np.cos(t / 3.0))
+
+    def hessian(x):
+        r, t = polar(x)
+        s = 2.0 / 9.0 * r ** (-4.0 / 3.0)
+        hxx, hxy = s * np.sin(4.0 * t / 3.0), -s * np.cos(4.0 * t / 3.0)
+        return _mat(hxx, hxy, -hxx)
+
+    return Solution("r^(2/3) sin(2/3 theta) (meshmanager L-shape)", value,
+                    gradient, hessian)
 
 
 def polynomial_solution(k: int, seed: int = 0) -> Solution:

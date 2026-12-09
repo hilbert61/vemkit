@@ -16,3 +16,4 @@ implemented in the package. It grows with the code.
    condensation
    bases
    nonconforming
+   estimators

@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.13] - 2026-12-09
+
+Residual a posteriori error estimator and adaptive loop (Step 13a).
+
+### Added
+- `vemkit.estimators`: `residual_estimator` (element residual of
+  `Pi^nabla_k u_h`, jumps of its normal derivative, Neumann residual,
+  stabilization of the nonpolynomial part, returned separately in an
+  `EstimatorRecord`), `dorfler_mark`, `max_collinear_run` and
+  `adaptive_solve` (solve, estimate, mark, refine with
+  `meshmanager.refine.refine_polygonal`; one `AdaptiveStep` per
+  iteration with the error and the effectivity index when the exact
+  solution is given) (book, Chapter 14).
+- `vemkit.problems.lshape_solution`: the corner singularity of the
+  L-shaped domain of `meshmanager.generators.lshaped_domain_mesh`.
+- Tests `tests/test_estimators.py`, documentation
+  `docs/narrative/estimators.rst`, `docs/reference/estimators.rst`.
+
 ## [0.0.12] - 2026-12-09
 
 Nonconforming virtual element method in 2D (Step 12a).

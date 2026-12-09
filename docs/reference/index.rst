@@ -15,6 +15,7 @@ This part is the manual for users and developers.
    condensation
    bases
    nonconforming
+   estimators
 
 .. automodule:: vemkit
    :members:

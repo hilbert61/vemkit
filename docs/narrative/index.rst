@@ -15,3 +15,4 @@ implemented in the package. It grows with the code.
    elliptic
    condensation
    bases
+   nonconforming

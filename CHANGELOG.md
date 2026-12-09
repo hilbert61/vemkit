@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.12] - 2026-12-09
+
+Nonconforming virtual element method in 2D (Step 12a).
+
+### Added
+- `vemkit.nonconforming`: local element `NCLocalElement`, global
+  numbering `NCGlobalDofs`, solver `solve_poisson_nc`, errors
+  `compute_errors_nc`, helper `edge_moments` (book, Chapter 13).
+  Degrees of freedom: edge moments of degree at most `k - 1` and
+  interior moments of degree at most `k - 2`; any `k >= 1`.
+- Option `edge_basis` ("monomial" default, as in the book;
+  "legendre", orthonormal on the edge, which scales the dofi
+  stabilization better and gives optimal rates from coarse meshes).
+- Option `load` ("enhanced" default; "original" uses the
+  `L^2` projection onto `P_{k-2}`).
+- Tests `tests/test_nonconforming.py` (83 tests), documentation
+  `docs/narrative/nonconforming.rst`, `docs/reference/nonconforming.rst`.
+
 ## [0.0.11] - 2026-12-07
 
 ### Changed

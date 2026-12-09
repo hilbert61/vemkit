@@ -93,3 +93,16 @@ folder (`cd book/ch09; python fig_regularity.py`).
 triangulation, with Lagrange multipliers for the moment conditions, and
 returns their exact energies. It is used only for figures. Run from the
 folder (`cd book/ch11; python fig_stability_constants.py`).
+
+## Chapter 13
+
+| Script | Produces |
+|---|---|
+| `run_nonconforming.py refinement` | conforming and nonconforming methods on squares and Voronoi meshes, n = 8 ... 64, k = 1, 2, 3, `output/refine_<family>_<method>_k<k>.csv` (about 4 minutes) |
+| `run_nonconforming.py edge_basis` | nonconforming method with the Legendre edge basis, k = 2, 3, `output/refine_<family>_nc-legendre_k<k>.csv` (about 1.5 minutes) |
+| `run_nonconforming.py small_edges` | small-edge meshes of Section 7.1, n = 8, eps = 1e-1 ... 1e-8: errors and condition numbers, `output/sweep_small_edges_nc.txt` (about 20 seconds) |
+| `fig_nonconforming.py` | Figure for Section 13.7, `figs/nonconforming.pdf`; rates, edge-basis comparison and sweep ratios, `output/summary.txt` |
+
+The meshes come from `book/ch07/meshes.py`, which the run script imports
+by path. Run from the folder (`cd book/ch13; python run_nonconforming.py
+refinement`).

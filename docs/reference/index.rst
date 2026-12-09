@@ -16,6 +16,7 @@ This part is the manual for users and developers.
    bases
    nonconforming
    estimators
+   elasticity
 
 .. automodule:: vemkit
    :members:

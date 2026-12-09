@@ -106,3 +106,12 @@ folder (`cd book/ch11; python fig_stability_constants.py`).
 The meshes come from `book/ch07/meshes.py`, which the run script imports
 by path. Run from the folder (`cd book/ch13; python run_nonconforming.py
 refinement`).
+
+## Chapter 14
+
+| Script | Produces |
+|---|---|
+| `run_adaptive.py` | adaptive (Dorfler, theta = 0.5) and uniform refinement on the L-shaped domain, Voronoi initial mesh of 48 cells, k = 1, 2, up to about 15000 unknowns: `output/adaptive_k<k>.csv`, `output/uniform_k<k>.csv`, and the adaptive mesh of k = 1 with about 2000 unknowns, `output/mesh_adaptive_k1.txt` (about 6 minutes) |
+| `fig_adaptive.py` | Figure for Section 14.6, `figs/adaptive.pdf`; rates, effectivity indices, parts of the estimator and longest chains of hanging nodes, `output/summary.txt` |
+
+Run from the folder (`cd book/ch14; python run_adaptive.py`).

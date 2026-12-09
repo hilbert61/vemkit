@@ -3,6 +3,17 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.14] - 2026-12-09
+
+Book scripts for Chapter 14, Section 14.6 (Step 13b).
+
+### Added
+- `book/ch14/run_adaptive.py`: adaptive and uniform refinement on the
+  L-shaped domain with the corner singularity, Voronoi initial mesh,
+  k = 1, 2; run records in `book/ch14/output`.
+- `book/ch14/fig_adaptive.py`: figure `book/ch14/figs/adaptive.pdf`
+  and `book/ch14/output/summary.txt`.
+
 ## [0.0.13] - 2026-12-09
 
 Residual a posteriori error estimator and adaptive loop (Step 13a).

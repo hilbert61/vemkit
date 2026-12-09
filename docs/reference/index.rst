@@ -14,6 +14,7 @@ This part is the manual for users and developers.
    elliptic
    condensation
    bases
+   nonconforming
 
 .. automodule:: vemkit
    :members:

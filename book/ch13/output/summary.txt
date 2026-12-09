@@ -1,0 +1,76 @@
+# refinement: errors on the finest mesh, rates with respect to N_dofs^(-1/2)
+family method k ndofs E1 rates(E1) E0 rates(E0)
+squares conforming 1 4225 4.007e-02 1.07 1.04 1.02 1.535e-03 2.18 2.09 2.05
+squares conforming 2 16641 9.500e-04 2.06 2.04 2.02 1.632e-05 3.11 3.06 3.03
+squares conforming 3 33153 1.500e-05 3.08 3.04 3.02 2.224e-07 4.13 4.07 4.03
+squares nonconforming 1 8320 4.007e-02 1.03 1.02 1.01 9.503e-04 2.08 2.04 2.02
+squares nonconforming 2 20736 1.802e-03 1.73 2.35 2.66 6.352e-05 2.74 3.40 3.78
+squares nonconforming 3 37248 1.551e-05 4.33 4.52 3.50 3.206e-07 5.35 5.78 5.24
+voronoi conforming 1 8194 4.015e-02 1.00 0.99 1.01 1.312e-03 2.19 1.97 2.03
+voronoi conforming 2 24579 8.362e-04 2.05 2.01 2.01 1.633e-05 3.02 3.01 3.01
+voronoi conforming 3 45060 1.176e-05 3.13 3.00 3.05 1.826e-07 4.19 4.00 4.07
+voronoi nonconforming 1 12289 4.051e-02 1.00 1.00 1.01 1.024e-03 1.99 2.02 2.00
+voronoi nonconforming 2 28674 1.092e-03 2.41 2.11 2.07 3.872e-05 3.47 3.23 3.12
+voronoi nonconforming 3 49155 2.046e-05 3.43 3.07 3.07 6.746e-07 4.52 3.99 4.03
+
+# edge basis of the nonconforming method: E1 on all meshes and rates
+family basis k E1 rates(E1)
+squares monomial 2 1.771e-01 5.544e-02 1.118e-02 1.802e-03 1.73 2.35 2.66
+squares legendre 2 7.449e-02 1.666e-02 3.908e-03 9.573e-04 2.24 2.13 2.05
+squares monomial 3 7.014e-02 3.795e-03 1.727e-04 1.551e-05 4.33 4.52 3.50
+squares legendre 3 7.564e-03 9.562e-04 1.199e-04 1.500e-05 3.07 3.04 3.02
+voronoi monomial 2 1.041e-01 1.970e-02 4.582e-03 1.092e-03 2.41 2.11 2.07
+voronoi legendre 2 5.982e-02 1.387e-02 3.438e-03 8.513e-04 2.11 2.01 2.01
+voronoi monomial 3 1.542e-02 1.441e-03 1.712e-04 2.046e-05 3.43 3.07 3.07
+voronoi legendre 3 7.038e-03 8.079e-04 1.012e-04 1.227e-05 3.13 3.00 3.04
+
+# small edges, n = 8: E1 and cond, and their ratios to the values at eps = 0.1
+eps method k E1 E1/E1(0.1) cond cond/cond(0.1)
+0.1 conforming 1 3.215e-01 1.0000 7.606e+01 1.000e+00
+0.1 conforming 2 5.995e-02 1.0000 1.119e+03 1.000e+00
+0.1 conforming 3 7.625e-03 1.0000 8.534e+04 1.000e+00
+0.1 nonconforming 1 3.140e-01 1.0000 9.229e+01 1.000e+00
+0.1 nonconforming 2 1.010e-01 1.0000 1.128e+03 1.000e+00
+0.1 nonconforming 3 4.054e-02 1.0000 2.997e+04 1.000e+00
+0.01 conforming 1 3.266e-01 1.0156 9.475e+01 1.246e+00
+0.01 conforming 2 6.092e-02 1.0160 1.373e+03 1.226e+00
+0.01 conforming 3 7.810e-03 1.0243 1.007e+05 1.180e+00
+0.01 nonconforming 1 3.147e-01 1.0023 1.184e+02 1.282e+00
+0.01 nonconforming 2 9.900e-02 0.9802 1.856e+03 1.646e+00
+0.01 nonconforming 3 5.744e-02 1.4169 3.318e+04 1.107e+00
+0.001 conforming 1 3.272e-01 1.0175 9.687e+01 1.273e+00
+0.001 conforming 2 6.108e-02 1.0187 1.407e+03 1.257e+00
+0.001 conforming 3 7.844e-03 1.0287 1.035e+05 1.213e+00
+0.001 nonconforming 1 3.148e-01 1.0026 1.213e+02 1.315e+00
+0.001 nonconforming 2 9.874e-02 0.9775 1.949e+03 1.729e+00
+0.001 nonconforming 3 5.920e-02 1.4604 3.369e+04 1.124e+00
+0.0001 conforming 1 3.272e-01 1.0177 9.708e+01 1.276e+00
+0.0001 conforming 2 6.109e-02 1.0190 1.410e+03 1.260e+00
+0.0001 conforming 3 7.847e-03 1.0292 1.038e+05 1.216e+00
+0.0001 nonconforming 1 3.148e-01 1.0026 1.216e+02 1.318e+00
+0.0001 nonconforming 2 9.871e-02 0.9773 1.959e+03 1.737e+00
+0.0001 nonconforming 3 5.937e-02 1.4648 3.375e+04 1.126e+00
+1e-05 conforming 1 3.272e-01 1.0177 9.710e+01 1.277e+00
+1e-05 conforming 2 6.110e-02 1.0190 1.411e+03 1.260e+00
+1e-05 conforming 3 7.848e-03 1.0292 1.038e+05 1.217e+00
+1e-05 nonconforming 1 3.148e-01 1.0026 1.217e+02 1.318e+00
+1e-05 nonconforming 2 9.871e-02 0.9773 1.960e+03 1.738e+00
+1e-05 nonconforming 3 5.939e-02 1.4652 3.375e+04 1.126e+00
+1e-06 conforming 1 3.272e-01 1.0177 9.711e+01 1.277e+00
+1e-06 conforming 2 6.110e-02 1.0190 1.411e+03 1.260e+00
+1e-06 conforming 3 7.848e-03 1.0292 1.038e+05 1.217e+00
+1e-06 nonconforming 1 3.148e-01 1.0026 1.217e+02 1.318e+00
+1e-06 nonconforming 2 9.871e-02 0.9772 1.960e+03 1.738e+00
+1e-06 nonconforming 3 5.939e-02 1.4652 3.375e+04 1.126e+00
+1e-07 conforming 1 3.272e-01 1.0177 9.711e+01 1.277e+00
+1e-07 conforming 2 6.110e-02 1.0190 1.411e+03 1.260e+00
+1e-07 conforming 3 7.848e-03 1.0292 1.038e+05 1.217e+00
+1e-07 nonconforming 1 3.148e-01 1.0026 1.217e+02 1.318e+00
+1e-07 nonconforming 2 9.871e-02 0.9772 1.960e+03 1.738e+00
+1e-07 nonconforming 3 5.939e-02 1.4652 3.375e+04 1.126e+00
+1e-08 conforming 1 3.272e-01 1.0177 9.711e+01 1.277e+00
+1e-08 conforming 2 6.110e-02 1.0190 1.411e+03 1.260e+00
+1e-08 conforming 3 7.848e-03 1.0292 1.038e+05 1.217e+00
+1e-08 nonconforming 1 3.148e-01 1.0026 1.217e+02 1.318e+00
+1e-08 nonconforming 2 9.871e-02 0.9772 1.960e+03 1.738e+00
+1e-08 nonconforming 3 5.939e-02 1.4652 3.375e+04 1.126e+00

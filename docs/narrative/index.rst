@@ -17,3 +17,4 @@ implemented in the package. It grows with the code.
    bases
    nonconforming
    estimators
+   elasticity

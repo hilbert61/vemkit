@@ -3,6 +3,25 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.15] - 2026-12-10
+
+Local element for plane linear elasticity (Step 14a).
+
+### Added
+- `vemkit.elasticity`: `ElasticLocalElement` (componentwise space of
+  degree k on the scalar `LocalElement`; vector basis with the rigid
+  motions first; strain-energy projection and projection orthogonal for
+  the elastic energy, rigid motion fixed by the boundary means of the
+  components and of the tangential component; projected divergence;
+  standard and split local stiffness; load with `Pi^0_{k-2}` or the
+  enhanced projection; projected strain and stress) and
+  `lame_from_young` (book, Chapter 20, Sections 20.2-20.3).
+
+### Note
+- The standard form uses the projection orthogonal for the elastic
+  energy: with the strain-energy projection its volumetric term is not
+  exact on `[P_k]^2` for `k >= 3` (a test measures the defect).
+
 ## [0.0.14] - 2026-12-09
 
 Book scripts for Chapter 14, Section 14.6 (Step 13b).

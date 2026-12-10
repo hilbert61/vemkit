@@ -371,8 +371,9 @@ class HyperelasticSolution:
         One entry per load step: ``t`` (load factor), ``iterations``
         (Newton iterations), ``residuals`` (Euclidean norms of the
         reduced residual, first entry before the first iteration),
-        ``reference`` (the norm used by the stopping test), ``halvings``
-        (step halvings taken to keep every element valid).
+        ``increments`` (norms of the Newton updates of the free
+        unknowns), ``reference`` (the norm used by the stopping test),
+        ``halvings`` (step halvings taken to keep every element valid).
     info : dict
         ``n_dofs``, ``n_unknowns``, ``tol``.
     """
@@ -432,7 +433,9 @@ def _assemble(els, maps, u, u_frozen, n, tangent=True):
 def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
                        stab: str = "shear", n_steps: int = 10,
                        tol: float = 1e-10, max_iter: int = 25,
-                       max_halvings: int = 10) -> HyperelasticSolution:
+                       max_halvings: int = 10,
+                       criterion: str = "residual"
+                       ) -> HyperelasticSolution:
     """Solve a plane-strain hyperelastic problem (k = 1).
 
     The load factor goes from ``1/n_steps`` to 1 in equal increments.
@@ -441,7 +444,12 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
     stopping test is ``||R|| <= tol * max(||R_0||, ||F_t||)``, with
     ``R_0`` the linearized residual at the start of the step (including
     the increment of the Dirichlet values) and ``F_t`` the external load
-    at that step. The first iteration of each step carries the
+    at that step. With ``criterion="increment"`` a step also stops when
+    the last Newton update satisfies ``||du|| <= tol * ||u - u_prev||``
+    (``u_prev`` the solution of the previous step); this test is not
+    limited by the round-off floor of the residual, which for nearly
+    incompressible materials lies above ``tol`` times the load. The
+    first iteration of each step carries the
     increment of the Dirichlet values. The scaling of the stabilization
     ``"trace"`` is frozen at the solution of the previous step (the
     reference configuration for the first step). A Newton update that
@@ -456,6 +464,8 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
     stab : {"initial", "shear", "trace", "none"}
     n_steps, tol, max_iter, max_halvings
         Load steps and Newton controls.
+    criterion : {"residual", "increment"}
+        Stopping test (see above).
 
     Returns
     -------
@@ -467,6 +477,8 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
         If Newton's method does not converge within ``max_iter``
         iterations, or an update cannot be halved into a valid state.
     """
+    if criterion not in ("residual", "increment"):
+        raise ValueError(f"unknown criterion {criterion!r}")
     mat = problem.material
     els, maps = _element_maps(mesh, mat, stab)
     nv = mesh.n_vertex()
@@ -490,7 +502,7 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
     u = np.zeros(n)
     sol = HyperelasticSolution(mesh, u, stab,
                                info=dict(n_dofs=n, n_unknowns=len(free),
-                                         tol=tol))
+                                         tol=tol, criterion=criterion))
     for s in range(1, n_steps + 1):
         t = s / n_steps
         u_frozen = u.copy()
@@ -506,7 +518,9 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
         reference = max(history[0], ref_load)
         halvings = 0
         it = 0
-        if history[0] > tol * reference:
+        increments = []
+        if not _step_done(tol, criterion, history, reference, increments,
+                          u[free] - u_frozen[free]):
             du = spla.spsolve(k[free][:, free].tocsc(), -(r + kfd))
             trial = u.copy()
             trial[fixed] += du_d
@@ -520,8 +534,10 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
             u = trial
             r = res[free] - f_t[free]
             history.append(float(np.linalg.norm(r)))
+            increments.append(float(np.linalg.norm(du)))
             it = 1
-        while history[-1] > tol * reference:
+        while not _step_done(tol, criterion, history, reference,
+                             increments, u[free] - u_frozen[free]):
             if it == max_iter:
                 raise RuntimeError(
                     f"Newton did not converge at load step {s} "
@@ -544,12 +560,24 @@ def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
             u = trial
             r = res[free] - f_t[free]
             history.append(float(np.linalg.norm(r)))
+            increments.append(float(step * np.linalg.norm(du)))
             it += 1
         log.info("step %d: t = %.3f, %d Newton iterations", s, t, it)
         sol.steps.append(dict(t=t, iterations=it, residuals=history,
-                              reference=reference, halvings=halvings))
+                              increments=increments, reference=reference,
+                              halvings=halvings))
     sol.u = u
     return sol
+
+
+def _step_done(tol, criterion, history, reference, increments,
+               step_change) -> bool:
+    """Return the stopping test of ``solve_hyperelastic``."""
+    if history[-1] <= tol * reference:
+        return True
+    if criterion == "increment" and increments:
+        return increments[-1] <= tol * float(np.linalg.norm(step_change))
+    return False
 
 
 def _shoelace(x) -> float:

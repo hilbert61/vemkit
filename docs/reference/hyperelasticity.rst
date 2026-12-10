@@ -57,20 +57,22 @@ Classes
 
 - ``HyperelasticSolution``: ``mesh``, ``u`` (``u[c * nv + v]``),
   ``stab``, ``steps`` (per step: ``t``, ``iterations``, ``residuals``,
-  ``reference``, ``halvings``), ``info`` (``n_dofs``, ``n_unknowns``,
-  ``tol``); ``vertex_values()`` (``nv x 2``); ``newton_iterations``.
+  ``increments``, ``reference``, ``halvings``), ``info``
+  (``n_dofs``, ``n_unknowns``, ``tol``, ``criterion``); ``vertex_values()`` (``nv x 2``); ``newton_iterations``.
 
 Functions
 ---------
 
 - ``solve_hyperelastic(mesh, problem, *, stab="shear", n_steps=10,
-  tol=1e-10, max_iter=25, max_halvings=10)``
+  tol=1e-10, max_iter=25, max_halvings=10, criterion="residual")``
 
   - Load factor ``t = s / n_steps``, ``s = 1, ..., n_steps``; Dirichlet
     values and tractions scaled by ``t``.
   - First iteration of each step: linearized step with the Dirichlet
     increment.
-  - Stop when ``||R_free|| <= tol * max(||R_0||, ||F_t||)``.
+  - Stop when ``||R_free|| <= tol * max(||R_0||, ||F_t||)``; with
+    ``criterion="increment"`` also when the last update satisfies
+    ``||du|| <= tol * ||u - u_prev||``.
   - ``"trace"`` scaling frozen at the previous step.
   - Updates that invert an element are halved (``max_halvings``).
   - Raises ``ValueError`` without Dirichlet faces; ``RuntimeError`` if

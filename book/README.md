@@ -126,3 +126,13 @@ Run from the folder (`cd book/ch14; python run_adaptive.py`).
 | `fig_elasticity.py` | Figure for Section 20.9, `figs/elasticity.pdf`; rates, lambda ratios and Cook displacements, `output/summary.txt` |
 
 Run from the folder (`cd book/ch20; python run_elasticity.py convergence`).
+
+## Chapter 21
+
+| Script | Produces |
+|---|---|
+| `run_hyperelastic.py cook`, `reference` | Cook's membrane with the neo-Hookean law, k = 1, three stabilizations, nu = 0.3 and 0.4999 (Section 21.4), `output/cook.csv`, `output/cook_reference.txt` |
+| `fig_hyperelastic.py` | Figure 21.2, `figs/hyperelastic.pdf`, `output/summary.txt` |
+
+Run the scripts from `book/ch21` (for example
+`cd book/ch21; python run_hyperelastic.py cook`).

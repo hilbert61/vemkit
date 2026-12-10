@@ -359,3 +359,17 @@ def test_solver_errors():
             MAT, dirichlet=lambda m: np.zeros(len(m), dtype=bool)))
     with pytest.raises(RuntimeError):
         solve_hyperelastic(mesh, _cantilever(5.0), n_steps=1, max_iter=1)
+
+
+def test_increment_criterion():
+    """Same solution as the residual test; stops no later."""
+    mesh = voronoi_mesh(30, seed=3, lloyd=5)
+    a = solve_hyperelastic(mesh, _cantilever(0.4), n_steps=2)
+    b = solve_hyperelastic(mesh, _cantilever(0.4), n_steps=2,
+                           criterion="increment")
+    assert np.allclose(a.u, b.u, atol=1e-8)
+    assert sum(b.newton_iterations) <= sum(a.newton_iterations)
+    assert all(len(s["increments"]) == s["iterations"] for s in b.steps)
+    assert b.info["criterion"] == "increment"
+    with pytest.raises(ValueError):
+        solve_hyperelastic(mesh, _cantilever(0.4), criterion="energy")

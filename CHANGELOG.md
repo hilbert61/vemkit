@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.36] - 2026-12-10
+
+Figure for Chapter 15, Section 15.9 (Step 22c-1).
+
+### Added
+- `book/ch15/fig_mixed.py` and `book/ch15/figs/mixed.pdf`: (a) the
+  discrete pressure and the projected flux on the Voronoi mesh with 256
+  cells, k = 1, K = [[2, 0.3], [0.3, 1]]; (b) relative errors of the
+  flux and of the projected pressure against h_max, anisotropic K,
+  k = 0, 1, both mesh families, read from the output of `run_mixed.py`.
+- `book/ch15/output/mixed_table.txt`: finest-mesh errors and rates
+  between the last two meshes against h_max and against N^{-1/2}, N the
+  number of flux and pressure unknowns, for all eight runs.
+- `book/ch15/_style.py` (svmono text width) and the README entry.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.36.
+
 ## [0.0.35] - 2026-12-10
 
 Book script for Chapter 15 (Step 22b).

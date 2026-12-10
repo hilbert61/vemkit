@@ -3,6 +3,21 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.37] - 2026-12-11
+
+Stronger anisotropy in the Chapter 15 runs (Step 22c-1, revision).
+
+### Changed
+- `book/ch15/run_mixed.py`: the anisotropic permeability is now
+  K = R diag(10, 1) R^T, R the rotation by pi/6 (function
+  `anisotropic_tensor`), instead of [[2, 0.3], [0.3, 1]]; all runs
+  repeated, output files regenerated.
+- `book/ch15/fig_mixed.py`: panel (a) uses the new tensor (imported from
+  `run_mixed.py`), arrows rescaled; `output/mixed_table.txt` also gives
+  ||p - Pi^0_k p|| from the orthogonal split of the pressure error, with
+  its rates and the share of ||Pi^0_k p - p_h|| on the finest mesh.
+- `book/README.md`, `tests/test_import.py` (expected version 0.0.37).
+
 ## [0.0.36] - 2026-12-10
 
 Figure for Chapter 15, Section 15.9 (Step 22c-1).

@@ -133,8 +133,8 @@ Run from the folder (`cd book/ch14; python run_adaptive.py`).
 
 | Script | Produces |
 |---|---|
-| `run_mixed.py convergence` | convergence of the mixed method (Sections 15.2-15.3), p = sin(pi x) sin(pi y), K = I and K = [[2, 0.3], [0.3, 1]], k = 0, 1, Voronoi and perturbed quadrilateral meshes of Section 5.7 with n = 4-64, patch test, `output/conv_<family>_k<k>_<K>.csv` and `output/mixed_summary.txt` (about 3 minutes) |
-| `fig_mixed.py` | Figure for Section 15.9, `figs/mixed.pdf`: (a) p_h and the projected flux on the Voronoi mesh with 256 cells, k = 1, anisotropic K (computed by the script); (b) relative errors of the flux and of the projected pressure against h_max, read from the output of `run_mixed.py`; table of finest errors and rates r_h, r_N (N = flux and pressure unknowns), `output/mixed_table.txt` |
+| `run_mixed.py convergence` | convergence of the mixed method (Sections 15.2-15.3), p = sin(pi x) sin(pi y), K = I and K = R diag(10, 1) R^T with R the rotation by pi/6, k = 0, 1, Voronoi and perturbed quadrilateral meshes of Section 5.7 with n = 4-64, patch test, `output/conv_<family>_k<k>_<K>.csv` and `output/mixed_summary.txt` (about 3 minutes) |
+| `fig_mixed.py` | Figure for Section 15.9, `figs/mixed.pdf`: (a) p_h and the projected flux on the Voronoi mesh with 256 cells, k = 1, anisotropic K (computed by the script); (b) relative errors of the flux and of the projected pressure against h_max, read from the output of `run_mixed.py`; table of finest errors and rates r_h, r_N (N = flux and pressure unknowns) and the orthogonal split of the pressure error, `output/mixed_table.txt` |
 
 Run the scripts from `book/ch15`, `run_mixed.py` first.
 

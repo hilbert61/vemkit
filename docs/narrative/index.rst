@@ -21,3 +21,4 @@ implemented in the package. It grows with the code.
    hyperelasticity
    stokes
    layered
+   parabolic

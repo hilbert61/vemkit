@@ -23,3 +23,4 @@ implemented in the package. It grows with the code.
    layered
    parabolic
    loads
+   mixed

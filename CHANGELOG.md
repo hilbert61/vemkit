@@ -3,6 +3,29 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.34] - 2026-12-10
+
+Mixed virtual elements for the Darcy problem, Chapter 15 (Step 22a).
+
+### Added
+- `src/vemkit/mixed.py`: the local space V_k(E) of Section 15.2,
+  k >= 0, with the degrees of freedom (F1)-(F3); divergence and L2
+  projection onto [P_k]^2 from Green's formula and the split
+  grad P_{k+1} + x_perp P_{k-1}; local form with the dof
+  stabilization scaled by |E| and the mean eigenvalue of K^{-1};
+  global flux unknowns oriented by the faces; assembly and sparse
+  solution of the saddle-point system with the pressure prescribed on
+  the boundary; problems `SinePressure` and `PolynomialPressure`;
+  errors of the flux, the divergence, the pressure and the projected
+  pressure; CSV writer.
+- `tests/test_mixed.py`: local checks, patch test (k = 0, 1, 2, six
+  mesh families), flux continuity and conservation, convergence on
+  Voronoi meshes (k = 0, 1).
+- `docs/narrative/mixed.rst` and `docs/reference/mixed.rst`.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.34.
+
 ## [0.0.33] - 2026-12-10
 
 Figure for Chapter 11, Section 11.7.4 (Step 21b).

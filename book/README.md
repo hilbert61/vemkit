@@ -98,6 +98,7 @@ Scripts must be run from `book/ch10`.
 |---|---|
 | `fig_stability_constants.py` | Figure 11.1, `figs/stability-constants.pdf`; computed constants of the dofi stabilization (Section 11.2), `output/stability_constants.txt` (about 8 minutes) |
 | `run_stabfree.py` | inf-sup constants of the stabilization-free methods (Section 11.7): divergence-free enrichment and macro-element space, k = 1, 2, regular N-gons, stretched hexagons and squares with a short edge, `output/stabfree.txt` (about 7 minutes) |
+| `fig_stabfree.py` | Figure 11.3, `figs/stabfree.pdf`, from `output/stabfree.txt` (run `run_stabfree.py` first) |
 | `fig_stabilization_compare.py` | Figure 11.2, `figs/stabilization-compare.pdf`; computed constants of the dofi, diagonal and boundary stabilizations (Sections 11.3-11.4), `output/stabilization_compare.txt` (about 3 minutes) |
 
 `virtual_fem.py` reconstructs the local basis functions of degree `k`

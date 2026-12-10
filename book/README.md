@@ -147,3 +147,15 @@ Run the scripts from `book/ch21` (for example
 
 Run the scripts from `book/ch22` (for example
 `cd book/ch22; python run_stokes.py convergence`).
+
+## Chapter 23
+
+| Script | Produces |
+|---|---|
+| `run_porous.py voronoi` | layered Darcy problem, four layers with permeability (1, 10^p, 1, 10^p), p = 0, 2, 4, 6, k = 1, 2, 3, scaled and unscaled stabilization, layered Voronoi meshes with 16-1024 cells per layer (Section 23.7), `output/layers_voronoi.csv` |
+| `run_porous.py quads` | same on perturbed layered quadrilaterals, n = 8-64, `output/layers_quads.csv` |
+| `fig_porous.py` | Figure 23.4, `figs/porous.pdf`, `output/summary.txt` |
+
+Run the scripts from `book/ch23` (for example
+`cd book/ch23; python run_porous.py voronoi`). The two families can run
+in parallel (about 30 minutes each on the machine used for the book).

@@ -3,6 +3,19 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.25] - 2026-12-10
+
+Book scripts for Chapter 23, Section 23.7 (Step 17c).
+
+### Added
+- `book/ch23/run_porous.py` (layered Darcy problem, four layers,
+  permeability (1, 10^p, 1, 10^p), p = 0, 2, 4, 6, k = 1, 2, 3, dofi
+  stabilization scaled by the mean eigenvalue of K or unscaled, layered
+  Voronoi and perturbed layered quadrilateral meshes; K-weighted and
+  per-layer relative energy errors) and `book/ch23/fig_porous.py`
+  (figure `book/ch23/figs/porous.pdf`, `book/ch23/output/summary.txt`);
+  run records in `book/ch23/output` (vemkit 0.0.24, library unchanged).
+
 ## [0.0.24] - 2026-12-10
 
 Darcy flow in layered media (Step 17b, book Chapter 23).

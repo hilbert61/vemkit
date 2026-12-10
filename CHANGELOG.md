@@ -3,6 +3,26 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.18] - 2026-12-10
+
+Lowest-order local element for plane-strain hyperelasticity (Step 15a,
+book Chapter 21).
+
+### Added
+- `vemkit.hyperelasticity`: `NeoHookean` (compressible neo-Hookean law
+  split into a shear part and a volumetric part; energy, first
+  Piola-Kirchhoff stress and tangent); `HyperelasticLocalElement`
+  (k = 1; shear part on the projected deformation gradient, volumetric
+  part on the element volume change; dofi stabilization of
+  `(I - Pi^nabla_1) u` scaled by `2 mu + lam`, `mu`, or one quarter of
+  the trace of the tangent at a frozen state; energy, residual,
+  tangent).
+- `tests/test_hyperelasticity.py`: 25 tests (finite differences,
+  affine deformations, small-strain limit against the split form of
+  Chapter 20, objectivity).
+- Documentation: `docs/narrative/hyperelasticity.rst`,
+  `docs/reference/hyperelasticity.rst`.
+
 ## [0.0.17] - 2026-12-10
 
 Book scripts for Chapter 20, Section 20.9 (Step 14c). The run records

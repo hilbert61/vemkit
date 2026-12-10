@@ -1,0 +1,65 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.27, meshmanager 0.0.16, 2026-12-10 15:05
+
+space: Crank-Nicolson, last rates w.r.t. N^(-1/2) and finest relative errors
+  voronoi  k=1: N=  2050 n_steps=  128 H1 rate 1.01 L2 rate 2.01 H1_rel 4.0252e-02 L2_rel 1.3812e-03
+  voronoi  k=2: N=  6147 n_steps= 1024 H1 rate 2.00 L2 rate 2.98 H1_rel 8.4699e-04 L2_rel 1.6663e-05
+  voronoi  k=3: N= 11268 n_steps= 4096 H1 rate 3.03 L2 rate 4.05 H1_rel 1.2030e-05 L2_rel 1.8849e-07
+  quads    k=1: N=  1089 n_steps=  128 H1 rate 1.04 L2 rate 2.09 H1_rel 4.2428e-02 L2_rel 1.8720e-03
+  quads    k=2: N=  4225 n_steps= 1024 H1 rate 2.03 L2 rate 3.04 H1_rel 1.0497e-03 L2_rel 2.0662e-05
+  quads    k=3: N=  8385 n_steps= 4096 H1 rate 3.05 L2 rate 4.07 H1_rel 1.8180e-05 L2_rel 3.1156e-07
+space check (finest mesh, dt halved): relative change
+  voronoi  k=1: L2 1.13e-04 H1 1.14e-08
+  voronoi  k=2: L2 4.68e-06 H1 6.69e-11
+  voronoi  k=3: L2 1.56e-06 H1 2.40e-10
+  quads    k=1: L2 8.55e-05 H1 5.46e-08
+  quads    k=2: L2 1.95e-06 H1 8.42e-11
+  quads    k=3: L2 7.44e-07 H1 1.20e-10
+
+time: Voronoi n=16, k=3; rates between consecutive dt of the time error (mass norm, vs reference dt=1/16384)
+  be: errors 1.576e-02 7.300e-03 3.490e-03 1.706e-03 8.433e-04 4.193e-04 2.090e-04 1.044e-04
+      rates  1.110 1.065 1.033 1.016 1.008 1.004 1.002
+      L2_rel vs exact 1.576e-02 7.300e-03 3.490e-03 1.706e-03 8.433e-04 4.193e-04 2.091e-04 1.044e-04
+  cn: errors 2.112e-04 2.521e-04 6.937e-05 1.736e-05 4.342e-06 1.086e-06 2.714e-07 6.784e-08
+      rates  -0.255 1.861 1.998 2.000 2.000 2.000 2.000
+      L2_rel vs exact 2.112e-04 2.521e-04 6.945e-05 1.765e-05 5.347e-06 3.296e-06 3.122e-06 3.111e-06
+
+mass: lambda_max h_max^2 for n = 4, 8, 16, 32 (tau_mass = 1 | 0), and L2_rel ratio tau0/tau1 at n = 32
+  voronoi  k=1: 9.386 15.4 20.97 21.9 | 692.7 4151 1.054e+04 1.433e+04 | L2 ratio 1.0004 H1 ratio 1.0000
+  voronoi  k=2: 57.52 123.1 198.2 203.4 | 1.801e+05 2.192e+07 6.135e+08 3.056e+12 | L2 ratio 1.0000 H1 ratio 1.0000
+  voronoi  k=3: 170.6 250.5 350.5 380.2 | 8.556e+07 2.895e+10 inf inf | L2 ratio 0.9999 H1 ratio 1.0000
+  quads    k=1: 14.5 29.51 39.54 44.54 | 131.5 544.1 2279 9606 | L2 ratio 1.0006 H1 ratio 1.0000
+  quads    k=2: 59.8 127.5 171.6 200.9 | 8874 9.528e+04 8.798e+05 5.567e+06 | L2 ratio 1.0000 H1 ratio 1.0000
+  quads    k=3: 207.6 383.4 480.6 561.9 | 1.51e+05 5.565e+05 3.359e+06 1.426e+07 | L2 ratio 1.0000 H1 ratio 1.0000
+mass: lambda_max h_min^2 (h_min = smallest element diameter), tau_mass = 1, n = 4, 8, 16, 32
+  voronoi  k=1: 6.282 8.623 8.476 8.055
+  voronoi  k=2: 38.5 68.91 80.13 74.83
+  voronoi  k=3: 114.2 140.3 141.7 139.9
+  quads    k=1: 6.918 12.75 12.28 12.22
+  quads    k=2: 28.53 55.11 53.3 55.11
+  quads    k=3: 99.05 165.7 149.3 154.1
+
+explicit: Voronoi, tau_mass = 1, dt*lambda_max/2 and L2_rel at T
+  n= 8 k=1 c=0.9   lambda=387.402 n_steps=    216 dt*lam/2=0.89676 L2_rel=2.3564e-02
+  n= 8 k=1 c=0.99  lambda=387.402 n_steps=    196 dt*lam/2=0.98827 L2_rel=2.3573e-02
+  n= 8 k=1 c=1.01  lambda=387.402 n_steps=    191 dt*lam/2=1.01414 L2_rel=2.3962e-02
+  n= 8 k=1 c=1.1   lambda=387.402 n_steps=    176 dt*lam/2=1.10057 L2_rel=1.9954e+09
+  n= 8 k=2 c=0.9   lambda=3095.86 n_steps=   1720 dt*lam/2=0.89996 L2_rel=1.0993e-03
+  n= 8 k=2 c=0.99  lambda=3095.86 n_steps=   1564 dt*lam/2=0.98972 L2_rel=1.0995e-03
+  n= 8 k=2 c=1.01  lambda=3095.86 n_steps=   1532 dt*lam/2=1.01040 L2_rel=5.2587e+07
+  n= 8 k=2 c=1.1   lambda=3095.86 n_steps=   1407 dt*lam/2=1.10016 L2_rel=3.9886e+105
+  n= 8 k=3 c=0.9   lambda=6301.78 n_steps=   3501 dt*lam/2=0.90000 L2_rel=5.7277e-05
+  n= 8 k=3 c=0.99  lambda=6301.78 n_steps=   3183 dt*lam/2=0.98991 L2_rel=5.7391e-05
+  n= 8 k=3 c=1.01  lambda=6301.78 n_steps=   3119 dt*lam/2=1.01022 L2_rel=1.5780e+18
+  n= 8 k=3 c=1.1   lambda=6301.78 n_steps=   2864 dt*lam/2=1.10017 L2_rel=inf
+  n=16 k=1 c=0.9   lambda=1684.55 n_steps=    936 dt*lam/2=0.89987 L2_rel=5.5844e-03
+  n=16 k=1 c=0.99  lambda=1684.55 n_steps=    851 dt*lam/2=0.98975 L2_rel=5.5865e-03
+  n=16 k=1 c=1.01  lambda=1684.55 n_steps=    833 dt*lam/2=1.01113 L2_rel=2.9106e+01
+  n=16 k=1 c=1.1   lambda=1684.55 n_steps=    765 dt*lam/2=1.10101 L2_rel=4.2708e+54
+  n=16 k=2 c=0.9   lambda=15924.8 n_steps=   8848 dt*lam/2=0.89991 L2_rel=1.3167e-04
+  n=16 k=2 c=0.99  lambda=15924.8 n_steps=   8043 dt*lam/2=0.98998 L2_rel=1.3169e-04
+  n=16 k=2 c=1.01  lambda=15924.8 n_steps=   7883 dt*lam/2=1.01007 L2_rel=2.1901e+60
+  n=16 k=2 c=1.1   lambda=15924.8 n_steps=   7238 dt*lam/2=1.10009 L2_rel=inf
+  n=16 k=3 c=0.9   lambda=28158.6 n_steps=  15644 dt*lam/2=0.89998 L2_rel=3.5505e-06
+  n=16 k=3 c=0.99  lambda=28158.6 n_steps=  14222 dt*lam/2=0.98997 L2_rel=3.6358e-06
+  n=16 k=3 c=1.01  lambda=28158.6 n_steps=  13939 dt*lam/2=1.01007 L2_rel=9.3901e+108
+  n=16 k=3 c=1.1   lambda=28158.6 n_steps=  12799 dt*lam/2=1.10003 L2_rel=inf

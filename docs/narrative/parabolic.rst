@@ -51,7 +51,12 @@ which the stiffness matrix plays the role of the mass. The stiffness
 matrix is positive definite on the interior unknowns, so the reversed
 problem is well posed even when the mass matrix is singular, and a
 shift-invert iteration at a negative shift finds the smallest
-eigenvalue directly. A vanishing smallest eigenvalue is reported as an
+eigenvalue directly. When the mass matrix is nearly singular, as
+without the mass stabilization for :math:`k \ge 2` on fine meshes, the
+reversed pencil has a cluster of tiny eigenvalues that a shift far from
+zero cannot separate; the shift is then moved closer to zero, from a
+millionth of the ratio of the traces of the two matrices down to
+:math:`10^{-14}` of it, until the iteration converges. A vanishing smallest eigenvalue is reported as an
 infinite largest eigenvalue. On uniform square meshes with
 :math:`k = 1` the eigenvalue multiplied by the square of the mesh size
 tends to a constant, close to 12, as the mesh is refined, which the

@@ -268,8 +268,11 @@ def pencil_max_eigenvalue(A, M, free=None) -> float:  # noqa: N803
 
     Computed as ``1 / mu_min`` with ``mu_min`` the smallest eigenvalue of
     ``M x = mu A x`` (``A`` symmetric positive definite on ``free``), by
-    shift-invert at a negative shift. Returns ``inf`` when ``mu_min``
-    vanishes to round-off (singular ``M``).
+    shift-invert at the negative shifts ``-s tr(M)/tr(A)``,
+    ``s = 1e-6, 1e-10, 1e-14`` in turn until ARPACK converges (a nearly
+    singular ``M`` has a cluster of small ``mu`` that a large shift
+    cannot separate). Returns ``inf`` when ``mu_min`` vanishes to
+    round-off (singular ``M``).
     """
     if free is not None:
         A = A[free][:, free]  # noqa: N806
@@ -281,9 +284,17 @@ def pencil_max_eigenvalue(A, M, free=None) -> float:  # noqa: N803
         from scipy.linalg import eigh
         mu = eigh(M.toarray(), A.toarray(), eigvals_only=True)[0]
     else:
-        sigma = -1e-2 / scale
-        mu = spla.eigsh(M, k=1, M=A, sigma=sigma, which="LM",
-                        return_eigenvectors=False)[0]
+        mu = None
+        for s in (1e-6, 1e-10, 1e-14):
+            try:
+                mu = spla.eigsh(M, k=1, M=A, sigma=-s / scale, which="LM",
+                                ncv=40, maxiter=1000,
+                                return_eigenvectors=False)[0]
+                break
+            except spla.ArpackNoConvergence:
+                continue
+        if mu is None:
+            raise RuntimeError("eigsh did not converge at any shift")
     if mu <= 1e-12 / scale:
         return float("inf")
     return float(1.0 / mu)

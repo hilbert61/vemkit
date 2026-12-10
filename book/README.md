@@ -159,3 +159,17 @@ Run the scripts from `book/ch22` (for example
 Run the scripts from `book/ch23` (for example
 `cd book/ch23; python run_porous.py voronoi`). The two families can run
 in parallel (about 30 minutes each on the machine used for the book).
+
+## Chapter 24
+
+| Script | Produces |
+|---|---|
+| `run_heat.py space` | heat equation, exact solution exp(-t) sin(pi x) sin(pi y), Crank-Nicolson with dt small enough for the spatial error to dominate, k = 1, 2, 3, Voronoi and perturbed quadrilateral meshes, n = 4-32 (Section 24.7), `output/space_*.csv`, `output/space_check.csv` |
+| `run_heat.py time` | backward Euler and Crank-Nicolson, dt = 1/2-1/256, Voronoi n = 16, k = 3, errors against the exact solution and against a reference with dt = 1/16384, `output/time_*.csv` |
+| `run_heat.py mass` | largest eigenvalue of the pencil (A, M) and accuracy with and without mass stabilization, `output/mass_*.csv` |
+| `run_heat.py explicit` | explicit Euler at 0.9, 0.99, 1.01, 1.1 times the limit 2/lambda_max, Voronoi n = 8, 16, `output/explicit.csv` |
+| `run_heat.py summary` | rates and quoted numbers, `output/summary.txt` |
+
+Run the scripts from `book/ch24` (for example
+`cd book/ch24; python run_heat.py space`). The four runs are independent
+and can be started in parallel; `summary` reads their output.

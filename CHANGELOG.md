@@ -3,6 +3,25 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.22] - 2026-12-10
+
+Global solver for the Stokes problem in 2D (Step 16b, book Chapter 22).
+
+### Added
+- `vemkit.stokes`: exact solutions on the unit square
+  (`StreamVelocity`, `ZeroVelocity`, `SinePressure`,
+  `PolynomialPressure`, `StokesProblem`); `solve_stokes` for both
+  methods (Dirichlet velocity, zero pressure mean by a Lagrange
+  multiplier, sparse direct solve), `solve_saddle`,
+  `stokes_local_systems`, `pressure_mean_row`,
+  `boundary_velocity_dofs`; reduced problem of Proposition 22.11
+  (`DivFreeLocalElement.reduction_matrix`, `reduced=True`); map of
+  Proposition 22.12 (`componentwise_dof_map`); errors
+  (`compute_stokes_errors`, `StokesErrorRecord`, `write_stokes_csv`).
+- 30 tests: patch test, hydrostatic tests, reduced problem,
+  Proposition 22.12 (local identities for k = 2, 3, 4, global solution
+  for k = 2, 3), convergence on squares.
+
 ## [0.0.21] - 2026-12-10
 
 Local elements for the Stokes problem in 2D (Step 16a, book Chapter 22).

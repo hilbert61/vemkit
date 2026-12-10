@@ -50,12 +50,15 @@ Local form (``eq:fl-ah``): ``nu (pi_star^T G_k pi_star + tau (I - pi)^T
 
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass, field
 from functools import cached_property
 
 import numpy as np
 import scipy.linalg
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
-from .dofs import LocalDofs
+from .dofs import GlobalDofs, LocalDofs
 from .elasticity import ElasticLocalElement
 from .polynomials import ScaledMonomials, n_poly
 from .quadrature import (
@@ -69,9 +72,25 @@ from .stabilization import stabilizing_term
 
 __all__ = [
     "CONSISTENCIES",
+    "METHODS",
     "ComponentwiseStokesElement",
     "DivFreeLocalElement",
+    "PolynomialPressure",
+    "SinePressure",
+    "StokesErrorRecord",
+    "StokesProblem",
+    "StokesSolution",
+    "StreamVelocity",
+    "ZeroVelocity",
+    "boundary_velocity_dofs",
+    "componentwise_dof_map",
+    "compute_stokes_errors",
     "divfree_dimension",
+    "pressure_mean_row",
+    "solve_saddle",
+    "solve_stokes",
+    "stokes_local_systems",
+    "write_stokes_csv",
 ]
 
 CONSISTENCIES = ("gradient", "nabla")
@@ -376,6 +395,31 @@ class DivFreeLocalElement:
         return self.pi0_star.T @ mom
 
     # ------------------------------------------------------------------
+    # reduced space (Proposition 22.11)
+    # ------------------------------------------------------------------
+    @property
+    def n_reduced(self) -> int:
+        """Unknowns of the reduced space: nodal values and (D3)."""
+        return 2 * self.n_nodes + self.n_gperp
+
+    @cached_property
+    def reduction_matrix(self) -> np.ndarray:
+        """Map from the reduced unknowns to all the unknowns.
+
+        In the reduced space ``div v`` is constant on the element, equal
+        to the boundary flux over ``|E|``; (D4) are then
+        ``(h_E/|E|) int m_a flux/|E|``. Shape ``(n_dofs, n_reduced)``.
+        """
+        nr = self.n_reduced
+        r = np.zeros((self.n_dofs, nr))
+        r[:nr, :nr] = np.eye(nr)
+        flux = self._flux_moments[0, :nr]
+        m1 = n_poly(self.k - 1)
+        t = self.h * self.H_monomials[1:m1, 0] / self.area ** 2
+        r[self.divmom_dofs()] = np.outer(t, flux)
+        return r
+
+    # ------------------------------------------------------------------
     # interpolation
     # ------------------------------------------------------------------
     def dof_values(self, func, quad_degree: int | None = None
@@ -549,3 +593,519 @@ class ComponentwiseStokesElement:
                    ) -> np.ndarray:
         """Unknowns of a vector function."""
         return self.elastic.dof_values(func, quad_degree)
+
+
+def componentwise_dof_map(el: DivFreeLocalElement) -> np.ndarray:
+    """Map ``L`` of Proposition 22.12 (``eq:fl-dof-map``).
+
+    Writes the unknowns of the componentwise element (nodal values and
+    moments ``(1/|E|) int v_c m_a``, ``|a| <= k - 2``, component by
+    component) in terms of the unknowns of the divergence-free element.
+    Square and invertible; shape ``(2 (k N + n_poly(k-2)), n_dofs)``.
+    """
+    nn, n2 = el.n_nodes, n_poly(el.k - 2)
+    ns = nn + n2
+    out = np.zeros((2 * ns, el.n_dofs))
+    for c in range(2):
+        out[c * ns:c * ns + nn, c * nn:(c + 1) * nn] = np.eye(nn)
+        out[c * ns + nn:(c + 1) * ns] = el.M[c * n2:(c + 1) * n2] \
+            / el.area
+    return out
+
+# ----------------------------------------------------------------------
+# exact solutions (step 16b); domain: the unit square
+# ----------------------------------------------------------------------
+class StreamVelocity:
+    """``u = (d_y psi, -d_x psi)``, ``psi = s(x) s(y)``, ``s = sin^2(pi t)``.
+
+    Divergence free, zero on the boundary of the unit square.
+    """
+
+    name = "stream"
+
+    @staticmethod
+    def _s(t, n):
+        pi = np.pi
+        if n == 0:
+            return np.sin(pi * t) ** 2
+        if n == 1:
+            return pi * np.sin(2 * pi * t)
+        if n == 2:
+            return 2 * pi ** 2 * np.cos(2 * pi * t)
+        return -4 * pi ** 3 * np.sin(2 * pi * t)
+
+    def value(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        s = self._s
+        a, b = x[:, 0], x[:, 1]
+        return np.column_stack([s(a, 0) * s(b, 1), -s(a, 1) * s(b, 0)])
+
+    def gradient(self, x) -> np.ndarray:
+        """``g[:, c, i] = d_i u_c``, shape ``(m, 2, 2)``."""
+        s = self._s
+        a, b = x[:, 0], x[:, 1]
+        g = np.empty((len(x), 2, 2))
+        g[:, 0, 0] = s(a, 1) * s(b, 1)
+        g[:, 0, 1] = s(a, 0) * s(b, 2)
+        g[:, 1, 0] = -s(a, 2) * s(b, 0)
+        g[:, 1, 1] = -s(a, 1) * s(b, 1)
+        return g
+
+    def laplacian(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        s = self._s
+        a, b = x[:, 0], x[:, 1]
+        return np.column_stack([
+            s(a, 2) * s(b, 1) + s(a, 0) * s(b, 3),
+            -s(a, 3) * s(b, 0) - s(a, 1) * s(b, 2)])
+
+
+class ZeroVelocity:
+    """``u = 0`` (hydrostatic problems)."""
+
+    name = "zero"
+
+    def value(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        return np.zeros((len(x), 2))
+
+    def gradient(self, x) -> np.ndarray:
+        """``(m, 2, 2)``."""
+        return np.zeros((len(x), 2, 2))
+
+    def laplacian(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        return np.zeros((len(x), 2))
+
+
+class SinePressure:
+    """``p = A sin(2 pi x) cos(2 pi y)``, zero mean on the unit square."""
+
+    def __init__(self, amplitude: float = 1.0) -> None:
+        self.amplitude = float(amplitude)
+        self.name = f"sine(A={self.amplitude:g})"
+
+    def value(self, x) -> np.ndarray:
+        """``(m,)``."""
+        a = 2 * np.pi
+        return self.amplitude * np.sin(a * x[:, 0]) * np.cos(a * x[:, 1])
+
+    def gradient(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        a = 2 * np.pi
+        c = self.amplitude * a
+        return np.column_stack([
+            c * np.cos(a * x[:, 0]) * np.cos(a * x[:, 1]),
+            -c * np.sin(a * x[:, 0]) * np.sin(a * x[:, 1])])
+
+
+class PolynomialPressure:
+    """``p = A (x^d + y^d - 2/(d+1))``, zero mean on the unit square."""
+
+    def __init__(self, degree: int = 1, amplitude: float = 1.0) -> None:
+        self.degree = int(degree)
+        if self.degree < 1:
+            raise ValueError("need degree >= 1")
+        self.amplitude = float(amplitude)
+        self.name = f"poly(d={self.degree}, A={self.amplitude:g})"
+
+    def value(self, x) -> np.ndarray:
+        """``(m,)``."""
+        d = self.degree
+        return self.amplitude * (x[:, 0] ** d + x[:, 1] ** d
+                                 - 2.0 / (d + 1))
+
+    def gradient(self, x) -> np.ndarray:
+        """``(m, 2)``."""
+        d = self.degree
+        return self.amplitude * d * np.column_stack(
+            [x[:, 0] ** (d - 1), x[:, 1] ** (d - 1)])
+
+
+class StokesProblem:
+    """``-nu Lap u + grad p = f``, ``div u = 0``, ``u = g`` on the boundary.
+
+    Parameters
+    ----------
+    velocity : StreamVelocity or ZeroVelocity (or any object with
+        ``value``, ``gradient``, ``laplacian``)
+    pressure : SinePressure or PolynomialPressure (``value``,
+        ``gradient``); its mean on the domain must be zero.
+    nu : float
+        Viscosity.
+    """
+
+    def __init__(self, velocity, pressure, nu: float = 1.0) -> None:
+        if nu <= 0.0:
+            raise ValueError("need nu > 0")
+        self.velocity = velocity
+        self.pressure = pressure
+        self.nu = float(nu)
+
+    def f(self, x) -> np.ndarray:
+        """Body force, ``(m, 2)``."""
+        return -self.nu * self.velocity.laplacian(x) \
+            + self.pressure.gradient(x)
+
+    def g_dirichlet(self, x) -> np.ndarray:
+        """Boundary velocity, ``(m, 2)``."""
+        return self.velocity.value(x)
+
+
+# ----------------------------------------------------------------------
+# global solver
+# ----------------------------------------------------------------------
+METHODS = ("divfree", "componentwise")
+LOADS_CW = ("low", "enhanced")
+
+
+@dataclass
+class StokesSolution:
+    """Discrete velocity and pressure.
+
+    ``u``: global velocity unknowns; ``p``: pressure coefficients, region
+    ``r`` at ``p[r n_p : (r + 1) n_p]`` (scaled monomials of degree
+    ``k - 1``, or the constant if ``reduced``).
+    """
+
+    mesh: object
+    k: int
+    method: str
+    nu: float
+    u: np.ndarray
+    p: np.ndarray
+    n_nodes: int
+    residual: float = 0.0
+    options: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)
+
+    @property
+    def n_p(self) -> int:
+        """Pressure unknowns per region."""
+        return len(self.p) // self.mesh.n_region()
+
+    def element(self, region: int):
+        """Local element of a region."""
+        if self.method == "divfree":
+            return DivFreeLocalElement(self.mesh, region, self.k, self.nu)
+        return ComponentwiseStokesElement(
+            self.mesh, region, self.k, self.nu,
+            self.options.get("consistency", "gradient"))
+
+    def local_to_global(self, region: int) -> np.ndarray:
+        """Global velocity indices of the (full) local unknowns."""
+        if "_gdofs" not in self.info:
+            self.info["_gdofs"] = GlobalDofs(self.mesh, self.k)
+        return _velocity_map(self.info["_gdofs"], self.method, region,
+                             self.options.get("reduced", False))
+
+    def local_velocity(self, region: int) -> np.ndarray:
+        """All local velocity unknowns of a region (reduced: expanded)."""
+        loc = self.u[self.local_to_global(region)]
+        if self.method == "divfree" and self.options.get("reduced"):
+            return self.element(region).reduction_matrix @ loc
+        return loc
+
+    def local_pressure(self, region: int) -> np.ndarray:
+        """Pressure coefficients of a region."""
+        n = self.n_p
+        return self.p[region * n:(region + 1) * n]
+
+
+def _nodal_count(mesh, k: int) -> int:
+    return mesh.n_vertex() + (k - 1) * mesh.n_face()
+
+
+def _velocity_map(gd: GlobalDofs, method: str, region: int,
+                  reduced: bool = False) -> np.ndarray:
+    """Global velocity indices of the local unknowns of a region."""
+    mesh, k = gd.mesh, gd.k
+    g = gd.local_to_global(region)
+    if method == "componentwise":
+        return np.concatenate([g, g + gd.n_dofs])
+    nn = _nodal_count(mesh, k)
+    nloc = LocalDofs(mesh, region, k).n_nodes
+    gn = g[:nloc]
+    n3 = (k - 1) * (k - 2) // 2
+    ni = n3 if reduced else n3 + n_poly(k - 1) - 1
+    inner = 2 * nn + region * ni + np.arange(ni)
+    return np.concatenate([gn, gn + nn, inner])
+
+
+def _velocity_size(mesh, k: int, method: str, reduced: bool) -> int:
+    if method == "componentwise":
+        return 2 * GlobalDofs(mesh, k).n_dofs
+    n3 = (k - 1) * (k - 2) // 2
+    ni = n3 if reduced else n3 + n_poly(k - 1) - 1
+    return 2 * _nodal_count(mesh, k) + mesh.n_region() * ni
+
+
+def boundary_velocity_dofs(mesh, k: int, method: str) -> np.ndarray:
+    """Global velocity indices of the nodal unknowns on the boundary."""
+    gd = GlobalDofs(mesh, k)
+    nodes = gd.boundary_dofs()
+    shift = gd.n_dofs if method == "componentwise" else \
+        _nodal_count(mesh, k)
+    return nodes, np.concatenate([nodes, nodes + shift])
+
+
+def solve_saddle(systems, n_u: int, n_p: int, fixed, fixed_values,
+                 mean_row=None):
+    """Assemble and solve the velocity-pressure system.
+
+    Parameters
+    ----------
+    systems : iterable of ``(gu, gp, ke, be, fe)``
+        Global velocity and pressure indices, local stiffness, local
+        divergence matrix (``b(v, q)``, shape ``(len(gp), len(gu))``),
+        local load.
+    n_u, n_p : int
+        Global velocity and pressure sizes.
+    fixed, fixed_values : arrays
+        Velocity unknowns with prescribed values.
+    mean_row : ndarray, optional
+        ``int_Omega p_h`` as a row on the pressure unknowns; with it the
+        pressure mean is set to zero by a Lagrange multiplier.
+
+    Returns
+    -------
+    u, p, residual, info
+    """
+    ru, cu, vu, rb, cb, vb = [], [], [], [], [], []
+    F = np.zeros(n_u)  # noqa: N806
+    for gu, gp, ke, be, fe in systems:
+        ru.append(np.repeat(gu, len(gu)))
+        cu.append(np.tile(gu, len(gu)))
+        vu.append(np.asarray(ke).ravel())
+        rb.append(np.repeat(gp, len(gu)))
+        cb.append(np.tile(gu, len(gp)))
+        vb.append(np.asarray(be).ravel())
+        np.add.at(F, gu, fe)
+    A = sp.coo_matrix((np.concatenate(vu), (np.concatenate(ru),  # noqa: N806
+                                             np.concatenate(cu))),
+                      shape=(n_u, n_u)).tocsr()
+    B = sp.coo_matrix((np.concatenate(vb), (np.concatenate(rb),  # noqa: N806
+                                             np.concatenate(cb))),
+                      shape=(n_p, n_u)).tocsr()
+    u = np.zeros(n_u)
+    fixed = np.asarray(fixed, dtype=np.int64)
+    u[fixed] = fixed_values
+    free = np.setdiff1d(np.arange(n_u), fixed)
+    a_ff = A[free][:, free]
+    b_f = B[:, free]
+    rhs_u = F[free] - A[free][:, fixed] @ u[fixed]
+    rhs_p = -B[:, fixed] @ u[fixed]
+    blocks = [[a_ff, b_f.T], [b_f, None]]
+    rhs = [rhs_u, rhs_p]
+    if mean_row is not None:
+        c = sp.csr_matrix(np.asarray(mean_row, dtype=float)[None, :])
+        blocks = [[a_ff, b_f.T, None], [b_f, None, c.T],
+                  [None, c, None]]
+        rhs.append(np.zeros(1))
+    K = sp.bmat(blocks, format="csc")  # noqa: N806
+    rhs = np.concatenate(rhs)
+    sol = spla.spsolve(K, rhs)
+    nf = len(free)
+    u[free] = sol[:nf]
+    p = sol[nf:nf + n_p]
+    nrm = np.linalg.norm(rhs)
+    res = float(np.linalg.norm(K @ sol - rhs))
+    info = dict(n_velocity=n_u, n_pressure=n_p, n_unknowns=K.shape[0],
+                n_free_velocity=nf, nnz=int(K.nnz))
+    return u, p, (res / nrm if nrm > 0 else res), info
+
+
+def stokes_local_systems(mesh, k: int, problem, method: str, *,
+                         tau: float = 1.0, consistency: str = "gradient",
+                         load: str = "low", reduced: bool = False,
+                         quad_degree: int | None = None):
+    """Local systems ``(gu, gp, ke, be, fe)``, region by region."""
+    n_pl = 1 if reduced else n_poly(k - 1)
+    gd = GlobalDofs(mesh, k)
+    for r in range(mesh.n_region()):
+        gu = _velocity_map(gd, method, r, reduced)
+        gp = r * n_pl + np.arange(n_pl)
+        if method == "divfree":
+            el = DivFreeLocalElement(mesh, r, k, problem.nu)
+            ke = el.stiffness(tau)
+            be = el.divergence_matrix()
+            fe = el.load(problem.f, quad_degree)
+            if reduced:
+                rm = el.reduction_matrix
+                ke, be, fe = rm.T @ ke @ rm, (be @ rm)[:1], rm.T @ fe
+        else:
+            el = ComponentwiseStokesElement(mesh, r, k, problem.nu,
+                                            consistency)
+            ke = el.stiffness(tau)
+            be = el.divergence_matrix()
+            fe = el.load(problem.f, load, quad_degree)
+        yield gu, gp, ke, be, fe
+
+
+def pressure_mean_row(mesh, k: int, reduced: bool = False) -> np.ndarray:
+    """``int_E m_a`` for every region and pressure coefficient."""
+    n_pl = 1 if reduced else n_poly(k - 1)
+    row = np.zeros(mesh.n_region() * n_pl)
+    for r in range(mesh.n_region()):
+        m = ScaledMonomials.from_region(mesh, r, max(k - 1, 1))
+        h = gram_matrix(m, mesh.coords[mesh.get_regn_vrtx(r)])
+        row[r * n_pl:(r + 1) * n_pl] = h[0, :n_pl]
+    return row
+
+
+def solve_stokes(mesh, k: int, problem, *, method: str = "divfree",
+                 tau: float = 1.0, consistency: str = "gradient",
+                 load: str = "low", reduced: bool = False,
+                 quad_degree: int | None = None) -> StokesSolution:
+    """Solve the Stokes problem with Dirichlet data on the whole boundary.
+
+    Parameters
+    ----------
+    method : {"divfree", "componentwise"}
+    tau : float
+        Factor of the stabilizing term.
+    consistency : {"gradient", "nabla"}
+        Componentwise method only.
+    load : {"low", "enhanced"}
+        Componentwise method only; the divergence-free method uses
+        ``Pi^0_{k-2}``.
+    reduced : bool
+        Divergence-free method only: reduced problem of Proposition
+        22.11 (divergence constant on each element, piecewise constant
+        pressure).
+
+    The pressure mean is set to zero by a Lagrange multiplier.
+    """
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}, "
+                         f"got {method!r}")
+    if load not in LOADS_CW:
+        raise ValueError(f"load must be one of {LOADS_CW}, got {load!r}")
+    if reduced and method != "divfree":
+        raise ValueError("reduced applies to the divergence-free method")
+    if method == "divfree" and k < 2:
+        raise ValueError("the divergence-free space needs k >= 2")
+    n_u = _velocity_size(mesh, k, method, reduced)
+    n_pl = 1 if reduced else n_poly(k - 1)
+    n_p = mesh.n_region() * n_pl
+    nodes, fixed = boundary_velocity_dofs(mesh, k, method)
+    g = problem.g_dirichlet(GlobalDofs(mesh, k).node_coords[nodes])
+    u, p, res, info = solve_saddle(
+        stokes_local_systems(mesh, k, problem, method, tau=tau,
+                             consistency=consistency, load=load,
+                             reduced=reduced, quad_degree=quad_degree),
+        n_u, n_p, fixed, np.concatenate([g[:, 0], g[:, 1]]),
+        pressure_mean_row(mesh, k, reduced))
+    opts = dict(tau=tau, consistency=consistency, load=load,
+                reduced=reduced)
+    return StokesSolution(mesh, k, method, problem.nu, u, p,
+                          _nodal_count(mesh, k), res, opts, info)
+
+
+# ----------------------------------------------------------------------
+# errors
+# ----------------------------------------------------------------------
+@dataclass
+class StokesErrorRecord:
+    """Errors of one Stokes run.
+
+    - ``h1``: ``||grad u - grad Pi^nabla_k u_h||``;
+    - ``l2``: ``||u - Pi^nabla_k u_h||``;
+    - ``pressure``: ``||p - p_h||``;
+    - ``div``: ``||div u_h||`` for the divergence-free method (exact),
+      ``||div Pi^nabla_k u_h||`` for the componentwise method.
+
+    The relative errors divide by the norm of the exact field; for a
+    zero velocity the absolute value is repeated.
+    """
+
+    method: str
+    k: int
+    nu: float
+    n_region: int
+    n_velocity: int
+    n_pressure: int
+    n_unknowns: int
+    h_max: float
+    residual: float
+    h1_abs: float
+    h1_rel: float
+    l2_abs: float
+    l2_rel: float
+    pressure_abs: float
+    pressure_rel: float
+    div: float
+
+    def as_dict(self) -> dict:
+        """Return the record as a dictionary."""
+        return asdict(self)
+
+
+def _projected_field(el, uh):
+    """Componentwise coefficients of ``Pi^nabla_k u_h`` in ``[P_k]^2``."""
+    if isinstance(el, DivFreeLocalElement):
+        return el.pi_star @ uh
+    n = el.n_scalar
+    ps = el.scalar.pi_nabla_star
+    t = el.scalar.basis.T
+    return np.concatenate([t @ (ps @ uh[:n]), t @ (ps @ uh[n:])])
+
+
+def compute_stokes_errors(sol: StokesSolution, problem,
+                          quad_degree: int | None = None
+                          ) -> StokesErrorRecord:
+    """Errors of a discrete solution against the exact solution."""
+    mesh, k = sol.mesh, sol.k
+    deg = 2 * k + 4 if quad_degree is None else int(quad_degree)
+    acc = dict(e1=0.0, n1=0.0, e0=0.0, n0=0.0, ep=0.0, np_=0.0, dv=0.0)
+    npk = n_poly(k)
+    for r in range(mesh.n_region()):
+        el = sol.element(r)
+        x, w = region_rule(mesh, r, deg)
+        uh = sol.local_velocity(r)
+        coef = _projected_field(el, uh)
+        m = el.monomials
+        vals = m.values(x)
+        grads = m.gradients(x)
+        u0 = np.column_stack([vals @ coef[:npk], vals @ coef[npk:]])
+        g0 = np.stack([np.einsum("pas,a->ps", grads, coef[:npk]),
+                       np.einsum("pas,a->ps", grads, coef[npk:])], axis=1)
+        u = problem.velocity.value(x)
+        g = problem.velocity.gradient(x)
+        acc["e1"] += w @ ((g - g0) ** 2).sum(axis=(1, 2))
+        acc["n1"] += w @ (g ** 2).sum(axis=(1, 2))
+        acc["e0"] += w @ ((u - u0) ** 2).sum(axis=1)
+        acc["n0"] += w @ (u ** 2).sum(axis=1)
+        pc = sol.local_pressure(r)
+        ph = vals[:, :len(pc)] @ pc
+        pe = problem.pressure.value(x)
+        acc["ep"] += w @ (pe - ph) ** 2
+        acc["np_"] += w @ pe ** 2
+        if sol.method == "divfree":
+            dv = vals[:, :n_poly(k - 1)] @ (el.div_star @ uh)
+        else:
+            dv = g0[:, 0, 0] + g0[:, 1, 1]
+        acc["dv"] += w @ dv ** 2
+
+    def pair(e, nrm):
+        a = float(np.sqrt(acc[e]))
+        b = float(np.sqrt(acc[nrm]))
+        return a, (a / b if b > 0 else a)
+
+    return StokesErrorRecord(
+        sol.method, k, sol.nu, mesh.n_region(), sol.info["n_velocity"],
+        sol.info["n_pressure"], sol.info["n_unknowns"],
+        float(mesh.h_max()), float(sol.residual),
+        *pair("e1", "n1"), *pair("e0", "n0"), *pair("ep", "np_"),
+        float(np.sqrt(acc["dv"])))
+
+
+def write_stokes_csv(path, records) -> None:
+    """Write ``StokesErrorRecord`` objects to a CSV file."""
+    names = list(StokesErrorRecord.__dataclass_fields__)
+    with open(path, "w") as out:
+        out.write(",".join(names) + "\n")
+        for r in records:
+            d = r.as_dict()
+            out.write(",".join(repr(d[n]) if isinstance(d[n], float)
+                               else str(d[n]) for n in names) + "\n")

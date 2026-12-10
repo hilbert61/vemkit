@@ -65,9 +65,62 @@ Constants
 Tests
 -----
 
-``tests/test_stokes.py`` (48 tests): counts and pentagon; basis of
+``tests/test_stokes.py`` (48 tests of step 16a): counts and pentagon; basis of
 ``G_{k-2}^perp``; interpolation of polynomials; projection, moments,
 Green's formula and divergence exact on ``[P_k]^2``; consistency
 against arbitrary virtual functions; kernel = constants; load exact for
 data of degree ``k - 2``; componentwise consistency (both terms),
 projected gradient, agreement of the two divergence matrices.
+
+Exact solutions (unit square)
+-----------------------------
+
+- ``StreamVelocity()``: rotation of ``psi = sin^2(pi x) sin^2(pi y)``;
+  ``value``, ``gradient`` (``g[:, c, i] = d_i u_c``), ``laplacian``.
+- ``ZeroVelocity()``.
+- ``SinePressure(amplitude=1.0)``: ``A sin(2 pi x) cos(2 pi y)``.
+- ``PolynomialPressure(degree=1, amplitude=1.0)``: ``A (x^d + y^d -
+  2/(d+1))``.
+- ``StokesProblem(velocity, pressure, nu=1.0)``: ``f = -nu Lap u +
+  grad p``, ``g_dirichlet``.
+
+Global solver
+-------------
+
+- ``solve_stokes(mesh, k, problem, method="divfree", tau=1.0,
+  consistency="gradient", load="low", reduced=False)`` ->
+  ``StokesSolution``; Dirichlet data on the whole boundary; pressure
+  mean zero by a Lagrange multiplier; sparse direct solve.
+- ``StokesSolution``: ``u``, ``p``, ``residual``, ``options``, ``info``
+  (``n_velocity``, ``n_pressure``, ``n_unknowns``, ``nnz``);
+  ``element(r)``, ``local_velocity(r)`` (expanded if reduced),
+  ``local_pressure(r)``.
+- Velocity numbering, divergence-free: nodal ``u_x`` (scalar nodal
+  numbering), nodal ``u_y`` shifted by ``nV + (k-1) nF``, then the
+  interior unknowns region by region. Componentwise: as
+  ``solve_elasticity``. Pressure: region by region.
+- ``stokes_local_systems(...)`` yields ``(gu, gp, ke, be, fe)``;
+  ``solve_saddle(systems, n_u, n_p, fixed, fixed_values, mean_row)``;
+  ``pressure_mean_row(mesh, k, reduced)``;
+  ``boundary_velocity_dofs(mesh, k, method)``.
+- ``DivFreeLocalElement.reduction_matrix`` (``n_dofs x n_reduced``):
+  reduced space of Proposition 22.11.
+- ``componentwise_dof_map(el)``: map ``L`` of Proposition 22.12.
+
+Errors
+------
+
+- ``compute_stokes_errors(sol, problem)`` -> ``StokesErrorRecord``:
+  ``h1``, ``l2`` through ``Pi^nabla_k u_h``, ``pressure``, ``div``
+  (exact for the divergence-free method, of ``Pi^nabla_k u_h``
+  otherwise); ``write_stokes_csv(path, records)``.
+
+Tests (step 16b, 30 more)
+-------------------------
+
+Field derivatives; pressure means; option checks; patch test (both
+methods, both consistency terms, k = 2, 3, three meshes); hydrostatic
+polynomial pressure exact; sinusoidal hydrostatic error proportional to
+``1/nu``; divergence of the divergence-free velocity at round-off;
+reduced problem; Proposition 22.12, local identities (k = 2, 3, 4) and
+global solution (k = 2, 3); convergence order k on squares; CSV.

@@ -20,3 +20,4 @@ implemented in the package. It grows with the code.
    elasticity
    hyperelasticity
    stokes
+   layered

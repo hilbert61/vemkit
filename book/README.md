@@ -81,6 +81,15 @@ local problems (fan triangulation refined uniformly), used only for
 figures. The script imports `geometry.py` from `book/ch08`. Run from the
 folder (`cd book/ch09; python fig_regularity.py`).
 
+## Chapter 10
+
+| Script | Produces |
+|---|---|
+| `run_load.py shifted`, `symmetric`, `voronoi` | the CSV files `output/load_*.csv` (Section 10.3, Table 10.1): L2 and H1 errors of the original and enhanced load terms, k = 1, 2, 3, n = 8-128 (about 45 minutes on two cores) |
+| `run_load.py summary` | `output/summary.txt`, rates between consecutive meshes |
+
+Scripts must be run from `book/ch10`.
+
 ## Chapter 11
 
 | Script | Produces |

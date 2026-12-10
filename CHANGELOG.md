@@ -3,6 +3,26 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.30] - 2026-12-10
+
+Book scripts for Chapter 10, Section 10.3 (Step 19b).
+
+### Added
+- `book/ch10/run_load.py` with the commands `shifted`, `symmetric`,
+  `voronoi` and `summary`: Poisson problem with u = sin(pi x)
+  sin(pi y), k = 1, 2, 3, n = 8-128, original and enhanced load terms
+  (`vemkit.loads.solve_poisson_load`). Mesh families: squares with one
+  extra vertex on each horizontal edge at the fraction t = 1/2 +
+  0.3 sin(2 pi x) of the edge (vertex centroid offset from the
+  barycentre, varying smoothly), the same with t = 1/2 (no offset), and
+  the Voronoi meshes of Section 5.7. Output: `output/load_*.csv` and
+  `output/summary.txt`, with the offset sum that controls the k = 1
+  loss.
+- `book/README.md`: section for Chapter 10.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.30.
+
 ## [0.0.29] - 2026-12-10
 
 Load terms of the original space (Step 19a, book Section 10.3).

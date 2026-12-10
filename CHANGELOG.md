@@ -3,6 +3,22 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.29] - 2026-12-10
+
+Load terms of the original space (Step 19a, book Section 10.3).
+
+### Added
+- `vemkit.loads`: `load_vector(el, f, kind)` with `kind="enhanced"`
+  (`int_E f Pi^0_k phi_i`) or `kind="original"` (vertex average of
+  Section 3.6 for k = 1, `Pi^0_{k-2}` of Section 4.3 for k >= 2);
+  `original_projection(el)`; `solve_poisson_load(mesh, k, problem,
+  load=...)`, which reuses the stiffness matrices of `solve_poisson`.
+- `tests/test_loads.py` (13 tests).
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.29.
+- Documentation: `docs/narrative/loads.rst`, `docs/reference/loads.rst`.
+
 ## [0.0.28] - 2026-12-10
 
 Figure for Chapter 24, Section 24.7 (Step 18c).

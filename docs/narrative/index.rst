@@ -22,3 +22,4 @@ implemented in the package. It grows with the code.
    stokes
    layered
    parabolic
+   loads

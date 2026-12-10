@@ -21,6 +21,7 @@ This part is the manual for users and developers.
    stokes
    layered
    parabolic
+   loads
 
 .. automodule:: vemkit
    :members:

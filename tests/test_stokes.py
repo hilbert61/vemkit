@@ -10,12 +10,24 @@ from meshmanager.generators import (
     voronoi_mesh,
 )
 
+from vemkit.dofs import GlobalDofs
 from vemkit.polynomials import n_poly
 from vemkit.quadrature import region_rule
 from vemkit.stokes import (
     ComponentwiseStokesElement,
     DivFreeLocalElement,
+    PolynomialPressure,
+    SinePressure,
+    StokesProblem,
+    StreamVelocity,
+    ZeroVelocity,
+    componentwise_dof_map,
+    compute_stokes_errors,
     divfree_dimension,
+    pressure_mean_row,
+    solve_saddle,
+    solve_stokes,
+    write_stokes_csv,
 )
 
 RNG = np.random.default_rng(22)
@@ -271,3 +283,264 @@ def test_two_elements_agree_on_divergence_of_polynomials():
         assert np.allclose(df.divergence_matrix() @ df.dof_values(val),
                            cw.divergence_matrix() @ cw.dof_values(val),
                            atol=1e-10)
+
+
+# ---------------------------------------------------------------------------
+# step 16b: exact solutions, global solver, errors
+# ---------------------------------------------------------------------------
+
+
+class PolyStream:
+    """``u = curl psi``, ``psi = sum c_ab x^a y^b``, degree ``k + 1``."""
+
+    def __init__(self, k, seed=0):
+        rng = np.random.default_rng(seed)
+        self.terms = [(a, d - a, rng.standard_normal())
+                      for d in range(2, k + 2) for a in range(d + 1)]
+
+    @staticmethod
+    def _mono(x, a, b):
+        if a < 0 or b < 0:
+            return np.zeros(len(x))
+        return x[:, 0] ** a * x[:, 1] ** b
+
+    def _d(self, x, i, j):
+        """``d_x^i d_y^j psi``."""
+        out = np.zeros(len(x))
+        for a, b, c in self.terms:
+            if a >= i and b >= j:
+                fa = np.prod(np.arange(a - i + 1, a + 1))
+                fb = np.prod(np.arange(b - j + 1, b + 1))
+                out += c * fa * fb * self._mono(x, a - i, b - j)
+        return out
+
+    def value(self, x):
+        return np.column_stack([self._d(x, 0, 1), -self._d(x, 1, 0)])
+
+    def gradient(self, x):
+        g = np.empty((len(x), 2, 2))
+        g[:, 0, 0] = self._d(x, 1, 1)
+        g[:, 0, 1] = self._d(x, 0, 2)
+        g[:, 1, 0] = -self._d(x, 2, 0)
+        g[:, 1, 1] = -self._d(x, 1, 1)
+        return g
+
+    def laplacian(self, x):
+        return np.column_stack([self._d(x, 2, 1) + self._d(x, 0, 3),
+                                -self._d(x, 3, 0) - self._d(x, 1, 2)])
+
+
+SOLVE_MESHES = {
+    "quads": lambda: quad_mesh(4),
+    "remapped": lambda: quad_mesh(4, cmap=1, wx=0.1, wy=0.1),
+    "voronoi": lambda: voronoi_mesh(16, seed=1, lloyd=5),
+}
+METHODS = [("divfree", "gradient"), ("componentwise", "gradient"),
+           ("componentwise", "nabla")]
+
+
+@pytest.mark.parametrize("field", [StreamVelocity()])
+def test_velocity_field_derivatives(field):
+    x = RNG.random((7, 2))
+    eps = 1e-6
+    for i in range(2):
+        e = np.zeros(2)
+        e[i] = eps
+        fd = (field.value(x + e) - field.value(x - e)) / (2 * eps)
+        assert np.allclose(field.gradient(x)[:, :, i], fd, atol=1e-6)
+    lap = np.zeros((7, 2))
+    for i in range(2):
+        e = np.zeros(2)
+        e[i] = 1e-4
+        lap += (field.value(x + e) - 2 * field.value(x)
+                + field.value(x - e)) / 1e-8
+    assert np.allclose(field.laplacian(x), lap, atol=1e-3)
+    div = field.gradient(x)[:, 0, 0] + field.gradient(x)[:, 1, 1]
+    assert np.allclose(div, 0.0)
+
+
+@pytest.mark.parametrize("pres", [SinePressure(2.0),
+                                  PolynomialPressure(3, 0.5)])
+def test_pressure_gradient_and_mean(pres):
+    x = RNG.random((7, 2))
+    eps = 1e-6
+    for i in range(2):
+        e = np.zeros(2)
+        e[i] = eps
+        fd = (pres.value(x + e) - pres.value(x - e)) / (2 * eps)
+        assert np.allclose(pres.gradient(x)[:, i], fd, atol=1e-6)
+    mesh = quad_mesh(4)
+    total = sum(region_rule(mesh, r, 8)[1] @ pres.value(
+        region_rule(mesh, r, 8)[0]) for r in range(mesh.n_region()))
+    assert abs(total) < 1e-12
+
+
+def test_bad_options():
+    mesh = quad_mesh(2)
+    prob = StokesProblem(StreamVelocity(), SinePressure(), 1.0)
+    with pytest.raises(ValueError):
+        solve_stokes(mesh, 2, prob, method="other")
+    with pytest.raises(ValueError):
+        solve_stokes(mesh, 2, prob, method="componentwise", reduced=True)
+    with pytest.raises(ValueError):
+        solve_stokes(mesh, 1, prob, method="divfree")
+    with pytest.raises(ValueError):
+        solve_stokes(mesh, 2, prob, load="other")
+    with pytest.raises(ValueError):
+        StokesProblem(StreamVelocity(), SinePressure(), 0.0)
+    with pytest.raises(ValueError):
+        PolynomialPressure(0)
+
+
+@pytest.mark.parametrize("name", list(SOLVE_MESHES))
+@pytest.mark.parametrize("method,cons", METHODS)
+def test_patch_test(name, method, cons):
+    """Polynomial velocity (degree k) and pressure (degree k - 1) are
+    reproduced: the load is exact and the forms are consistent."""
+    mesh = SOLVE_MESHES[name]()
+    for k in (2, 3):
+        prob = StokesProblem(PolyStream(k, seed=k),
+                             PolynomialPressure(k - 1, 1.3), NU)
+        sol = solve_stokes(mesh, k, prob, method=method, consistency=cons)
+        e = compute_stokes_errors(sol, prob)
+        assert e.h1_rel < 1e-9
+        assert e.l2_rel < 1e-9
+        assert e.pressure_rel < 1e-9
+        assert sol.residual < 1e-10
+
+
+@pytest.mark.parametrize("method,cons", METHODS)
+def test_hydrostatic_polynomial_pressure_is_exact(method, cons):
+    """f = grad p with p of degree k - 1: u_h = 0 and p_h = p."""
+    mesh = voronoi_mesh(16, seed=1, lloyd=5)
+    for k in (2, 3):
+        prob = StokesProblem(ZeroVelocity(),
+                             PolynomialPressure(k - 1, 1e3), 1e-4)
+        sol = solve_stokes(mesh, k, prob, method=method, consistency=cons)
+        e = compute_stokes_errors(sol, prob)
+        assert e.h1_abs < 1e-8
+        assert e.pressure_rel < 1e-10
+
+
+@pytest.mark.parametrize("method", ["divfree", "componentwise"])
+def test_hydrostatic_sine_pressure_scales_like_one_over_nu(method):
+    """Remarks 22.10 and 22.17: the velocity error is proportional to
+    1/nu when f = grad p and p is not a polynomial."""
+    mesh = voronoi_mesh(16, seed=1, lloyd=5)
+    errs = []
+    for nu in (1.0, 1e-2):
+        prob = StokesProblem(ZeroVelocity(), SinePressure(1.0), nu)
+        sol = solve_stokes(mesh, 2, prob, method=method)
+        errs.append(compute_stokes_errors(sol, prob).h1_abs)
+    assert errs[0] > 1e-4
+    assert np.isclose(errs[1] / errs[0], 100.0, rtol=1e-8)
+
+
+def test_divfree_velocity_is_divergence_free():
+    mesh = voronoi_mesh(16, seed=1, lloyd=5)
+    prob = StokesProblem(StreamVelocity(), SinePressure(), NU)
+    for k in (2, 3):
+        sol = solve_stokes(mesh, k, prob)
+        assert compute_stokes_errors(sol, prob).div < 1e-11
+        cw = solve_stokes(mesh, k, prob, method="componentwise")
+        assert compute_stokes_errors(cw, prob).div > 1e-4
+
+
+@pytest.mark.parametrize("name", list(SOLVE_MESHES))
+def test_reduced_problem(name):
+    """Proposition 22.11: same velocity; pressure = element means."""
+    mesh = SOLVE_MESHES[name]()
+    prob = StokesProblem(StreamVelocity(), SinePressure(), NU)
+    for k in (2, 3):
+        full = solve_stokes(mesh, k, prob)
+        red = solve_stokes(mesh, k, prob, reduced=True)
+        assert red.info["n_unknowns"] < full.info["n_unknowns"]
+        for r in range(mesh.n_region()):
+            assert np.allclose(red.local_velocity(r),
+                               full.local_velocity(r), atol=1e-10)
+        row = pressure_mean_row(mesh, k)
+        n = n_poly(k - 1)
+        for r in range(mesh.n_region()):
+            area = mesh.get_regn_measure(r)
+            mean = row[r * n:(r + 1) * n] @ full.local_pressure(r) / area
+            assert np.isclose(red.local_pressure(r)[0], mean, atol=1e-10)
+
+
+@pytest.mark.parametrize("k", [2, 3, 4])
+def test_proposition_22_12_local_identities(k):
+    """L^T A_cw L = A_df (consistency with Pi^nabla), B_cw L = B_df,
+    L^T F_cw = F_df (low load)."""
+    mesh = voronoi_mesh(16, seed=1, lloyd=5)
+    f = StokesProblem(StreamVelocity(), SinePressure(), NU).f
+    for r in (0, 5, 11):
+        df = DivFreeLocalElement(mesh, r, k, NU)
+        cw = ComponentwiseStokesElement(mesh, r, k, NU, "nabla")
+        lm = componentwise_dof_map(df)
+        assert lm.shape[0] == lm.shape[1] == cw.n_dofs
+        scale = np.abs(df.consistency()).max()
+        assert np.allclose(lm.T @ cw.consistency() @ lm,
+                           df.consistency(), atol=1e-10 * scale)
+        assert np.allclose(cw.divergence_matrix() @ lm,
+                           df.divergence_matrix(), atol=1e-12)
+        assert np.allclose(lm.T @ cw.load(f, "low"), df.load(f),
+                           atol=1e-12)
+
+
+@pytest.mark.parametrize("k", [2, 3])
+def test_proposition_22_12_global(k):
+    """With the stabilization S_cw = L^{-T} S_df L^{-1}, the
+    componentwise method gives the divergence-free solution: same
+    nodal values, interior unknowns related by L, same pressure."""
+    mesh = voronoi_mesh(16, seed=1, lloyd=5)
+    prob = StokesProblem(StreamVelocity(), SinePressure(), NU)
+    df_sol = solve_stokes(mesh, k, prob)
+    gd = GlobalDofs(mesh, k)
+    n_u = 2 * gd.n_dofs
+    n_pl = n_poly(k - 1)
+
+    def systems():
+        for r in range(mesh.n_region()):
+            df = DivFreeLocalElement(mesh, r, k, NU)
+            cw = ComponentwiseStokesElement(mesh, r, k, NU, "nabla")
+            li = np.linalg.inv(componentwise_dof_map(df))
+            ke = cw.nu * (cw.consistency() + li.T @ df.stabilization() @ li)
+            g = gd.local_to_global(r)
+            yield (np.concatenate([g, g + gd.n_dofs]),
+                   r * n_pl + np.arange(n_pl), ke,
+                   cw.divergence_matrix(), cw.load(prob.f, "low"))
+
+    nodes = gd.boundary_dofs()
+    fixed = np.concatenate([nodes, nodes + gd.n_dofs])
+    u, p, res, _ = solve_saddle(systems(), n_u, mesh.n_region() * n_pl,
+                                fixed, np.zeros(len(fixed)),
+                                pressure_mean_row(mesh, k))
+    assert res < 1e-10
+    assert np.allclose(p, df_sol.p, atol=1e-9)
+    for r in range(mesh.n_region()):
+        df = DivFreeLocalElement(mesh, r, k, NU)
+        g = gd.local_to_global(r)
+        ucw = u[np.concatenate([g, g + gd.n_dofs])]
+        assert np.allclose(ucw, componentwise_dof_map(df)
+                           @ df_sol.local_velocity(r), atol=1e-9)
+
+
+@pytest.mark.parametrize("method", ["divfree", "componentwise"])
+def test_convergence_on_squares(method):
+    """Energy error of order k on uniform squares (k = 2, 3)."""
+    prob = StokesProblem(StreamVelocity(), SinePressure(), 1.0)
+    for k in (2, 3):
+        errs = [compute_stokes_errors(
+            solve_stokes(quad_mesh(n), k, prob, method=method),
+            prob).h1_abs for n in (8, 16)]
+        assert np.log2(errs[0] / errs[1]) > k - 0.3
+
+
+def test_csv(tmp_path):
+    mesh = quad_mesh(2)
+    prob = StokesProblem(StreamVelocity(), SinePressure(), 1.0)
+    rec = compute_stokes_errors(solve_stokes(mesh, 2, prob), prob)
+    path = tmp_path / "e.csv"
+    write_stokes_csv(path, [rec, rec])
+    lines = path.read_text().splitlines()
+    assert lines[0].startswith("method,k,nu")
+    assert len(lines) == 3

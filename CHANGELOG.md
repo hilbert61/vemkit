@@ -3,6 +3,21 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.33] - 2026-12-10
+
+Figure for Chapter 11, Section 11.7.4 (Step 21b).
+
+### Added
+- `book/ch11/fig_stabfree.py` and `book/ch11/figs/stabfree.pdf`
+  (Figure 11.3): beta_E of the divergence-free enrichment at l_rank and
+  of the macro-element space, k = 1, 2, against N on regular polygons
+  and against the short-edge length on the cut square, read from
+  `output/stabfree.txt`.
+- `book/README.md`: entry for the new script.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.33.
+
 ## [0.0.32] - 2026-12-10
 
 Book script for Chapter 11, Section 11.7 (Step 21a).

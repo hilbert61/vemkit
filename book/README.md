@@ -169,6 +169,7 @@ in parallel (about 30 minutes each on the machine used for the book).
 | `run_heat.py mass` | largest eigenvalue of the pencil (A, M) and accuracy with and without mass stabilization, `output/mass_*.csv` |
 | `run_heat.py explicit` | explicit Euler at 0.9, 0.99, 1.01, 1.1 times the limit 2/lambda_max, Voronoi n = 8, 16, `output/explicit.csv` |
 | `run_heat.py summary` | rates and quoted numbers, `output/summary.txt` |
+| `fig_heat.py` | Figure of Section 24.7, `figs/heat.pdf` (space convergence, time convergence, lambda_max h^2 with and without mass stabilization) |
 
 Run the scripts from `book/ch24` (for example
 `cd book/ch24; python run_heat.py space`). The four runs are independent

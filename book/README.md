@@ -115,3 +115,14 @@ refinement`).
 | `fig_adaptive.py` | Figure for Section 14.6, `figs/adaptive.pdf`; rates, effectivity indices, parts of the estimator and longest chains of hanging nodes, `output/summary.txt` |
 
 Run from the folder (`cd book/ch14; python run_adaptive.py`).
+
+## Chapter 20
+
+| Script | Produces |
+|---|---|
+| `run_elasticity.py convergence` | smooth solution, lambda = mu = 1, split form, Voronoi and perturbed quadrilaterals, n = 4 ... 32, k = 1, 2, 3 (enhanced load; k = 2 also with the load of the book), `output/conv_<family>_k<k>_<load>.csv` (about 8 minutes) |
+| `run_elasticity.py locking` | lambda = 1 ... 1e8 on fixed meshes (Voronoi, perturbed quadrilaterals, triangles with one diagonal), k = 1, 2, standard and split forms, `output/locking_<mesh>_k<k>_<form>.csv`; refinement at lambda = 1e8, `output/locking_refine_<mesh>_k<k>.csv` (about 8 minutes) |
+| `run_elasticity.py cook` | Cook's membrane (E = 250, nu = 0.4999, total shear load 100), mapped Voronoi meshes, n = 4 ... 32, k = 1, 2, 3, standard and split forms, `output/cook.csv`; reference with k = 3, n = 64, `output/cook_reference.txt` (about 8 minutes) |
+| `fig_elasticity.py` | Figure for Section 20.9, `figs/elasticity.pdf`; rates, lambda ratios and Cook displacements, `output/summary.txt` |
+
+Run from the folder (`cd book/ch20; python run_elasticity.py convergence`).

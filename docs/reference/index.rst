@@ -17,6 +17,7 @@ This part is the manual for users and developers.
    nonconforming
    estimators
    elasticity
+   hyperelasticity
 
 .. automodule:: vemkit
    :members:

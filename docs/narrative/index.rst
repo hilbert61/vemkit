@@ -18,3 +18,4 @@ implemented in the package. It grows with the code.
    nonconforming
    estimators
    elasticity
+   hyperelasticity

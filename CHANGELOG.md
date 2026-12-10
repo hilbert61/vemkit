@@ -3,6 +3,21 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.17] - 2026-12-10
+
+Book scripts for Chapter 20, Section 20.9 (Step 14c). The run records
+were written with the 0.0.16 library, which this release leaves
+unchanged.
+
+### Added
+- `book/ch20/run_elasticity.py`: convergence (Voronoi and perturbed
+  quadrilaterals, k = 1, 2, 3), lambda sweep and refinement at
+  lambda = 1e8 (standard and split forms, including triangles with one
+  diagonal), Cook's membrane with a k = 3 reference; run records in
+  `book/ch20/output`.
+- `book/ch20/fig_elasticity.py`: figure `book/ch20/figs/elasticity.pdf`
+  and `book/ch20/output/summary.txt`.
+
 ## [0.0.16] - 2026-12-10
 
 Global solver for plane linear elasticity (Step 14b).

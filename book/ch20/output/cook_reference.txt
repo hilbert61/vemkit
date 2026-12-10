@@ -1,0 +1,4 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.16, meshmanager 0.0.15, 2026-12-10 01:34
+# split form, k = 3, Voronoi n = 64
+n_region n_dofs tip residual seconds
+4096 90120 7.767034389940554 1.480e-06 30.138

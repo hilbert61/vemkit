@@ -1,0 +1,122 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.31, meshmanager 0.0.16, 2026-12-10 19:54
+
+== beta = 1, reaction zero (c = 0)
+k=1 ext l2_zero  9.4649e-02  2.1288e-02  5.4598e-03  1.3324e-03   rates 2.15  1.96  2.03
+k=1 ext h1_nabla 3.2014e-01  1.6027e-01  8.0589e-02  4.0155e-02   rates 1.00  0.99  1.01
+k=1 int l2_zero  9.4649e-02  2.1288e-02  5.4598e-03  1.3324e-03   rates 2.15  1.96  2.03
+k=1 int h1_nabla 3.2014e-01  1.6027e-01  8.0589e-02  4.0155e-02   rates 1.00  0.99  1.01
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  8.5445e-03  1.0634e-03  1.3194e-04  1.6353e-05   rates 3.01  3.01  3.01
+k=2 ext h1_nabla 5.5839e-02  1.3574e-02  3.3717e-03  8.3693e-04   rates 2.04  2.01  2.01
+k=2 int l2_zero  8.5419e-03  1.0632e-03  1.3194e-04  1.6353e-05   rates 3.01  3.01  3.01
+k=2 int h1_nabla 5.5839e-02  1.3574e-02  3.3717e-03  8.3693e-04   rates 2.04  2.01  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  8.9188e-04  4.9678e-05  3.1096e-06  1.8355e-07   rates 4.17  4.00  4.08
+k=3 ext h1_nabla 6.7744e-03  7.8105e-04  9.7595e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int l2_zero  8.9308e-04  4.9764e-05  3.1113e-06  1.8374e-07   rates 4.17  4.00  4.08
+k=3 int h1_nabla 6.7753e-03  7.8106e-04  9.7596e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int/ext l2_zero on n=64: 1.001
+k=3 int/ext h1_nabla on n=64: 1.000
+
+== beta = 1, reaction threshold (c = 36)
+k=1 ext l2_zero  8.2024e-02  1.8356e-02  4.6630e-03  1.1359e-03   rates 2.16  1.98  2.04
+k=1 ext h1_nabla 3.1948e-01  1.6026e-01  8.0588e-02  4.0155e-02   rates 1.00  0.99  1.00
+k=1 int l2_zero  8.2024e-02  1.8356e-02  4.6630e-03  1.1359e-03   rates 2.16  1.98  2.04
+k=1 int h1_nabla 3.1948e-01  1.6026e-01  8.0588e-02  4.0155e-02   rates 1.00  0.99  1.00
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  8.4777e-03  1.0611e-03  1.3187e-04  1.6351e-05   rates 3.00  3.01  3.01
+k=2 ext h1_nabla 5.5832e-02  1.3574e-02  3.3717e-03  8.3693e-04   rates 2.04  2.01  2.01
+k=2 int l2_zero  8.4763e-03  1.0610e-03  1.3187e-04  1.6351e-05   rates 3.00  3.01  3.01
+k=2 int h1_nabla 5.5832e-02  1.3574e-02  3.3717e-03  8.3693e-04   rates 2.04  2.01  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  8.8906e-04  4.9637e-05  3.1089e-06  1.8354e-07   rates 4.16  4.00  4.08
+k=3 ext h1_nabla 6.7733e-03  7.8102e-04  9.7594e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int l2_zero  8.8960e-04  4.9674e-05  3.1100e-06  1.8364e-07   rates 4.16  4.00  4.08
+k=3 int h1_nabla 6.7741e-03  7.8103e-04  9.7595e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int/ext l2_zero on n=64: 1.001
+k=3 int/ext h1_nabla on n=64: 1.000
+
+== beta = 1, reaction ten (c = 360)
+k=1 ext l2_zero  6.3950e-02  1.4555e-02  3.6491e-03  8.9201e-04   rates 2.14  2.00  2.03
+k=1 ext h1_nabla 3.2132e-01  1.6056e-01  8.0628e-02  4.0160e-02   rates 1.00  0.99  1.01
+k=1 int l2_zero  6.3950e-02  1.4555e-02  3.6491e-03  8.9201e-04   rates 2.14  2.00  2.03
+k=1 int h1_nabla 3.2132e-01  1.6056e-01  8.0628e-02  4.0160e-02   rates 1.00  0.99  1.01
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  8.3029e-03  1.0563e-03  1.3174e-04  1.6347e-05   rates 2.97  3.00  3.01
+k=2 ext h1_nabla 5.5820e-02  1.3572e-02  3.3715e-03  8.3692e-04   rates 2.04  2.01  2.01
+k=2 int l2_zero  8.3021e-03  1.0563e-03  1.3174e-04  1.6347e-05   rates 2.97  3.00  3.01
+k=2 int h1_nabla 5.5820e-02  1.3572e-02  3.3715e-03  8.3692e-04   rates 2.04  2.01  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  8.6994e-04  4.9291e-05  3.1029e-06  1.8344e-07   rates 4.14  3.99  4.08
+k=3 ext h1_nabla 6.7673e-03  7.8084e-04  9.7588e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int l2_zero  8.7008e-04  4.9289e-05  3.1031e-06  1.8346e-07   rates 4.14  3.99  4.08
+k=3 int h1_nabla 6.7679e-03  7.8085e-04  9.7589e-05  1.1810e-05   rates 3.12  3.00  3.05
+k=3 int/ext l2_zero on n=64: 1.000
+k=3 int/ext h1_nabla on n=64: 1.000
+
+== beta = 10, reaction zero (c = 0)
+k=1 ext l2_zero  8.1777e-02  1.8104e-02  4.6083e-03  1.1163e-03   rates 2.18  1.97  2.05
+k=1 ext h1_nabla 3.2902e-01  1.6151e-01  8.0751e-02  4.0174e-02   rates 1.03  1.00  1.01
+k=1 int l2_zero  8.1777e-02  1.8104e-02  4.6083e-03  1.1163e-03   rates 2.18  1.97  2.05
+k=1 int h1_nabla 3.2902e-01  1.6151e-01  8.0751e-02  4.0174e-02   rates 1.03  1.00  1.01
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  8.7234e-03  1.0763e-03  1.3233e-04  1.6365e-05   rates 3.02  3.02  3.02
+k=2 ext h1_nabla 5.6707e-02  1.3665e-02  3.3770e-03  8.3726e-04   rates 2.05  2.02  2.01
+k=2 int l2_zero  8.7462e-03  1.0777e-03  1.3232e-04  1.6365e-05   rates 3.02  3.03  3.02
+k=2 int h1_nabla 5.6699e-02  1.3665e-02  3.3770e-03  8.3726e-04   rates 2.05  2.02  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  9.1356e-04  5.0540e-05  3.1239e-06  1.8371e-07   rates 4.18  4.02  4.09
+k=3 ext h1_nabla 6.8663e-03  7.8570e-04  9.7743e-05  1.1814e-05   rates 3.13  3.01  3.05
+k=3 int l2_zero  9.6953e-04  5.9172e-05  3.5583e-06  2.2384e-07   rates 4.03  4.06  3.99
+k=3 int h1_nabla 6.9130e-03  7.8825e-04  9.7817e-05  1.1817e-05   rates 3.13  3.01  3.05
+k=3 int/ext l2_zero on n=64: 1.218
+k=3 int/ext h1_nabla on n=64: 1.000
+
+== beta = 10, reaction threshold (c = 3600)
+k=1 ext l2_zero  6.0871e-02  1.3955e-02  3.4926e-03  8.5703e-04   rates 2.12  2.00  2.03
+k=1 ext h1_nabla 3.2323e-01  1.6078e-01  8.0646e-02  4.0159e-02   rates 1.01  1.00  1.01
+k=1 int l2_zero  6.0871e-02  1.3955e-02  3.4926e-03  8.5703e-04   rates 2.12  2.00  2.03
+k=1 int h1_nabla 3.2323e-01  1.6078e-01  8.0646e-02  4.0159e-02   rates 1.01  1.00  1.01
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  8.0157e-03  1.0485e-03  1.3152e-04  1.6340e-05   rates 2.93  2.99  3.01
+k=2 ext h1_nabla 5.6375e-02  1.3626e-02  3.3751e-03  8.3717e-04   rates 2.05  2.01  2.01
+k=2 int l2_zero  8.0148e-03  1.0485e-03  1.3153e-04  1.6340e-05   rates 2.93  2.99  3.01
+k=2 int h1_nabla 5.6377e-02  1.3626e-02  3.3751e-03  8.3716e-04   rates 2.05  2.01  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  7.9748e-04  4.7261e-05  3.0592e-06  1.8268e-07   rates 4.08  3.95  4.07
+k=3 ext h1_nabla 6.8490e-03  7.8407e-04  9.7682e-05  1.1813e-05   rates 3.13  3.00  3.05
+k=3 int l2_zero  7.9749e-04  4.7210e-05  3.0615e-06  1.8309e-07   rates 4.08  3.95  4.06
+k=3 int h1_nabla 6.8615e-03  7.8521e-04  9.7722e-05  1.1815e-05   rates 3.13  3.01  3.05
+k=3 int/ext l2_zero on n=64: 1.002
+k=3 int/ext h1_nabla on n=64: 1.000
+
+== beta = 10, reaction ten (c = 36000)
+k=1 ext l2_zero  6.0324e-02  1.3839e-02  3.4535e-03  8.4605e-04   rates 2.12  2.00  2.03
+k=1 ext h1_nabla 3.2343e-01  1.6084e-01  8.0667e-02  4.0158e-02   rates 1.01  1.00  1.01
+k=1 int l2_zero  6.0324e-02  1.3839e-02  3.4535e-03  8.4605e-04   rates 2.12  2.00  2.03
+k=1 int h1_nabla 3.2343e-01  1.6084e-01  8.0667e-02  4.0158e-02   rates 1.01  1.00  1.01
+k=1 int/ext l2_zero on n=64: 1.000
+k=1 int/ext h1_nabla on n=64: 1.000
+k=2 ext l2_zero  7.8090e-03  1.0205e-03  1.2978e-04  1.6258e-05   rates 2.94  2.98  3.00
+k=2 ext h1_nabla 5.7094e-02  1.3668e-02  3.3711e-03  8.3662e-04   rates 2.06  2.02  2.01
+k=2 int l2_zero  7.8090e-03  1.0205e-03  1.2978e-04  1.6258e-05   rates 2.94  2.98  3.00
+k=2 int h1_nabla 5.7094e-02  1.3668e-02  3.3711e-03  8.3661e-04   rates 2.06  2.02  2.01
+k=2 int/ext l2_zero on n=64: 1.000
+k=2 int/ext h1_nabla on n=64: 1.000
+k=3 ext l2_zero  7.1757e-04  4.0608e-05  2.7346e-06  1.7500e-07   rates 4.14  3.89  3.97
+k=3 ext h1_nabla 7.1361e-03  8.0754e-04  9.8389e-05  1.1817e-05   rates 3.14  3.04  3.06
+k=3 int l2_zero  7.1757e-04  4.0596e-05  2.7333e-06  1.7500e-07   rates 4.14  3.89  3.97
+k=3 int h1_nabla 7.1381e-03  8.0787e-04  9.8413e-05  1.1818e-05   rates 3.14  3.04  3.06
+k=3 int/ext l2_zero on n=64: 1.000
+k=3 int/ext h1_nabla on n=64: 1.000
+

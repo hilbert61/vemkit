@@ -3,6 +3,28 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.26] - 2026-12-10
+
+The heat equation (Step 18a, book Chapter 24).
+
+### Added
+- `vemkit.parabolic`: `HeatProblem` (`f = u_t - Delta u`, Dirichlet
+  data on the whole boundary), `heat_sine_problem` (`u = exp(-c t)
+  sin(pi x) sin(pi y)`), `heat_polynomial_problem` (`(a + b t) p(x)`,
+  patch test); `heat_matrices` (stiffness, mass with factor `tau_mass`
+  of the mass stabilization, sparse load operator `Q` with
+  `F(t) = Q f(xq, t)`); `pencil_max_eigenvalue` (largest eigenvalue of
+  `(A, M)` on the interior unknowns, as the inverse of the smallest
+  eigenvalue of `(M, A)` by shift-invert; valid for singular `M`);
+  `solve_heat` (theta-scheme, one factorization, initial value by the
+  discrete elliptic projection or by interpolation, optional energy
+  record) and `HeatResult`.
+- Documentation `docs/narrative/parabolic.rst`,
+  `docs/reference/parabolic.rst`; tests `tests/test_parabolic.py`.
+- Observation: on a 40-cell Voronoi mesh the pencil eigenvalue without
+  mass stabilization is larger by factors of about 1.4e2, 3.4e4 and
+  1.6e6 for k = 1, 2, 3 (mass matrix close to singular, not singular).
+
 ## [0.0.25] - 2026-12-10
 
 Book scripts for Chapter 23, Section 23.7 (Step 17c).

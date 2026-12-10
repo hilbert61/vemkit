@@ -20,6 +20,7 @@ This part is the manual for users and developers.
    hyperelasticity
    stokes
    layered
+   parabolic
 
 .. automodule:: vemkit
    :members:

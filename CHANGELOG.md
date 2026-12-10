@@ -3,6 +3,21 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.23] - 2026-12-10
+
+Book scripts for Chapter 22, Section 22.9 (Step 16c).
+
+### Added
+- `book/ch22/run_stokes.py` (convergence of the divergence-free method,
+  its reduced form and the componentwise method, k = 2, 3, Voronoi and
+  perturbed quadrilateral meshes; hydrostatic problems with sine and
+  polynomial pressures, nu = 1, 1e-2, 1e-4) and `book/ch22/fig_stokes.py`
+  (figure `book/ch22/figs/stokes.pdf`, `book/ch22/output/summary.txt`);
+  run records in `book/ch22/output` (written with vemkit 0.0.22, library
+  unchanged since).
+- Deviation from the plan: k = 3 stops at n = 32; with n = 64 the
+  SciPy direct solver ran out of the 7 GB of memory of the machine.
+
 ## [0.0.22] - 2026-12-10
 
 Global solver for the Stokes problem in 2D (Step 16b, book Chapter 22).

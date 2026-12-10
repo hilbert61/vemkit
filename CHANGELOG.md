@@ -3,6 +3,40 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.27] - 2026-12-10
+
+Book scripts for Chapter 24, Section 24.7 (Step 18b).
+
+### Added
+- `book/ch24/run_heat.py` with the commands `space` (Crank-Nicolson,
+  Voronoi and perturbed quadrilateral meshes, n = 4-32, k = 1, 2, 3,
+  time step chosen so that the spatial error dominates, checked by
+  halving it on the finest mesh), `time` (backward Euler and
+  Crank-Nicolson, dt = 1/2-1/256, Voronoi n = 16, k = 3, errors
+  against the exact solution and against a reference with
+  dt = 1/16384), `mass` (largest pencil eigenvalue and accuracy with
+  `tau_mass` = 0 and 1), `explicit` (explicit Euler at 0.9, 0.99, 1.01
+  and 1.1 times the limit 2/lambda_max) and `summary`
+  (`book/ch24/output/summary.txt`); run records in `book/ch24/output`
+  (headers vemkit 0.0.26; the `mass` run used the eigensolver of this
+  release).
+
+### Fixed
+- `pencil_max_eigenvalue`: without mass stabilization the reversed
+  pencil has a cluster of tiny eigenvalues and ARPACK did not converge
+  at the shift `-1e-2 tr(M)/tr(A)` (Voronoi mesh with 256 cells,
+  k = 3). The shift is now `-s tr(M)/tr(A)` with `s = 1e-6, 1e-10,
+  1e-14` tried in turn (`ncv = 40`, `maxiter = 1000`); `RuntimeError`
+  if none converges. New test with a singular mass matrix.
+
+### Findings (for Section 24.7)
+- lambda_max h_min^2 (h_min the smallest element diameter) stays
+  bounded with the mass stabilization (Voronoi k = 3: 114, 140, 142,
+  140); without it lambda_max h_max^2 grows by orders of magnitude
+  under refinement (Voronoi k = 2: 1.8e5 to 3.1e12; k = 3 singular to
+  round-off from n = 16), while the Crank-Nicolson errors are the same
+  to 0.06 percent.
+
 ## [0.0.26] - 2026-12-10
 
 The heat equation (Step 18a, book Chapter 24).

@@ -135,6 +135,18 @@ def test_pencil_eigenvalue_dense_and_sparse_agree():
     assert lam == pytest.approx(ref, rel=1e-8)
 
 
+def test_pencil_eigenvalue_singular_mass_is_inf():
+    import scipy.sparse as sp
+    n = 300
+    d = np.linspace(1.0, 2.0, n)
+    A = sp.diags(d).tocsr()  # noqa: N806
+    m = np.ones(n)
+    m[:5] = 0.0
+    assert pencil_max_eigenvalue(A, sp.diags(m).tocsr()) == float("inf")
+    assert pencil_max_eigenvalue(A, sp.diags(d).tocsr()) == pytest.approx(
+        1.0)
+
+
 def test_pencil_eigenvalue_scales_like_inverse_h2():
     scaled = []
     for n in (32, 64):

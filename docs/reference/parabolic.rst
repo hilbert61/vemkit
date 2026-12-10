@@ -38,7 +38,9 @@ Matrices
   ``A x = lambda M x`` on ``free``; ``1 / mu_min`` with ``mu_min`` the
   smallest eigenvalue of ``M x = mu A x``: dense ``scipy.linalg.eigh``
   up to 200 unknowns, otherwise ``eigsh`` in shift-invert mode at
-  ``sigma = -1e-2 tr(M)/tr(A)``; ``inf`` if ``mu_min <= 1e-12
+  ``sigma = -s tr(M)/tr(A)`` with ``s = 1e-6, 1e-10, 1e-14`` tried in
+  turn until ARPACK converges (``ncv = 40``, ``maxiter = 1000``;
+  ``RuntimeError`` if none does); ``inf`` if ``mu_min <= 1e-12
   tr(M)/tr(A)``.
 
 Time stepping
@@ -77,6 +79,7 @@ loads; temporal orders 1 (backward Euler) and 2 (Crank-Nicolson) against
 a reference with ``dt = 1/8192``; energy decay for ``theta = 1, 0.75,
 0.5``; explicit Euler stable at ``0.95 * 2/lambda_max`` and unstable at
 ``1.05 * 2/lambda_max``; sparse and dense pencil eigenvalues agree;
+singular mass gives ``inf``;
 ``lambda_max h^2`` constant on uniform squares (``n = 32, 64``, within
 3 percent); local rank of the unstabilized mass; spatial orders ``k`` and
 ``k + 1`` for ``k = 1, 2`` (Crank-Nicolson, ``dt = 1/256``); argument

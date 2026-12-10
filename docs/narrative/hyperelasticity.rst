@@ -66,3 +66,45 @@ consistency and volumetric parts of the split form of the linear
 element of degree one. Finally, the element energy is unchanged when a
 rigid motion is superposed on the deformation, for all scalings; this
 is the numerical counterpart of the objectivity remark of Section 21.3.
+
+The global problem
+------------------
+
+The class ``HyperelasticProblem`` collects the material, the Dirichlet
+displacement, the nominal traction and the selection of the Dirichlet
+faces. The loads are dead: the traction is given per unit length of
+the reference boundary and does not follow the deformation. The
+function ``solve_hyperelastic`` applies the loads in equal increments
+of a load factor that goes from zero to one, and solves each step by
+Newton's method on the free unknowns, starting from the solution of the
+previous step. The external load vector is assembled once with the
+boundary rule of the linear solvers, and the global residual and
+tangent are assembled at every iteration from the element routines.
+
+The first iteration of each step carries the increment of the
+Dirichlet values. Imposing the new boundary values on the previous
+solution and leaving the interior unchanged would deform the elements
+along the boundary alone, and it can invert them when the increment is
+large; the linearized step moves the interior together with the
+boundary. The stopping test compares the Euclidean norm of the reduced
+residual with the larger of two references, the linearized residual at
+the start of the step and the norm of the external load at that step,
+so that it applies both to steps driven by tractions and to steps
+driven by boundary displacements. If a Newton update would invert an
+element, the update is halved; this safeguard is reported in the
+record of each step, and it is not used in the tests. The scaling of
+the third stabilization is frozen at the solution of the previous step
+during the whole step, so that the Newton tangent is exact and the
+convergence is quadratic.
+
+The tests check the solver in four ways. A homogeneous deformation is
+reproduced exactly when it is imposed on the whole boundary, and also
+when it is imposed on one side and the corresponding nominal traction
+acts on the others; the second test checks the assembly of the
+tractions. On a cantilever with a large vertical load, the residuals of
+the last Newton iterations decrease quadratically for the three
+scalings. For a small load, the difference between the nonlinear
+solution and the solution of the linear problem with the tangent at
+rest decreases like the square of the load. Finally, with a fixed
+scaling the solution does not depend on the number of load steps, as it
+must for a hyperelastic material.

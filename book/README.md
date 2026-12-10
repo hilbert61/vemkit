@@ -136,3 +136,14 @@ Run from the folder (`cd book/ch20; python run_elasticity.py convergence`).
 
 Run the scripts from `book/ch21` (for example
 `cd book/ch21; python run_hyperelastic.py cook`).
+
+## Chapter 22
+
+| Script | Produces |
+|---|---|
+| `run_stokes.py convergence` | divergence-free (full and reduced) and componentwise methods, k = 2, 3, Voronoi and perturbed quadrilateral meshes, n = 4-64 (Section 22.9), `output/conv_*.csv` |
+| `run_stokes.py robustness` | hydrostatic problems with sine and polynomial pressures, nu = 1, 1e-2, 1e-4, `output/hydro_*.csv` |
+| `fig_stokes.py` | Figure 22.3, `figs/stokes.pdf`, `output/summary.txt` |
+
+Run the scripts from `book/ch22` (for example
+`cd book/ch22; python run_stokes.py convergence`).

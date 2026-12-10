@@ -19,6 +19,7 @@ This part is the manual for users and developers.
    elasticity
    hyperelasticity
    stokes
+   layered
 
 .. automodule:: vemkit
    :members:

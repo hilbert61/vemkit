@@ -3,6 +3,28 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.24] - 2026-12-10
+
+Darcy flow in layered media (Step 17b, book Chapter 23).
+
+### Changed
+- `meshmanager` pin moved to 3cd804c (meshmanager 0.0.16, layered
+  meshes).
+
+### Added
+- `vemkit.layered`: `layered_interfaces`, `layer_index`,
+  `layered_tensor` (permeability `kappa_j I` per layer),
+  `layered_sine_solution` (`u = sin(pi x) sin(L pi y) / kappa(y)`,
+  continuous with continuous flux, source independent of `kappa`),
+  `layered_problem`, `weighted_energy_error` (energy error weighted by
+  `K`, the norm of Theorem 23.1) and `layer_energy_errors` (relative
+  energy error of each layer, cells selected by region flag).
+- Finding: the weighted error is dominated by the layers with small
+  permeability; with contrast 1e4 the unscaled stabilization leaves it
+  unchanged while the relative error in the layers with large
+  permeability grows by a factor of 3 to 5 on Voronoi meshes; hence
+  `layer_energy_errors`, added to the plan.
+
 ## [0.0.23] - 2026-12-10
 
 Book scripts for Chapter 22, Section 22.9 (Step 16c).

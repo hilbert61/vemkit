@@ -14,7 +14,7 @@ dynamic = ["version"]
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
-    "meshmanager @ git+https://github.com/hilbert61/meshmanager@00c1d46073b57388bc023d6d7b192ebe7ae9a36d",
+    "meshmanager @ git+https://github.com/hilbert61/meshmanager@3cd804c72947959817b9967c835d540d1af1b3f3",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

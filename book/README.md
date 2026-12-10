@@ -87,6 +87,8 @@ folder (`cd book/ch09; python fig_regularity.py`).
 |---|---|
 | `run_load.py shifted`, `symmetric`, `voronoi` | the CSV files `output/load_*.csv` (Section 10.3, Table 10.1): L2 and H1 errors of the original and enhanced load terms, k = 1, 2, 3, n = 8-128 (about 45 minutes on two cores) |
 | `run_load.py summary` | `output/summary.txt`, rates between consecutive meshes |
+| `run_advection.py run` | `output/advection.csv` (Section 10.6.5): the problem of Section 5.8 with the advection scaled by beta = 1, 10 and constant reaction 0, c_thr, 10 c_thr (c_thr = 36 beta^2, nominal threshold of eq:conv-variant-coercive), both advection forms (`ext`, `int`), Voronoi meshes n = 8-64, k = 1, 2, 3 |
+| `run_advection.py summary` | `output/advection_summary.txt`, rates and the ratio of the errors of the two forms on the finest mesh |
 
 Scripts must be run from `book/ch10`.
 

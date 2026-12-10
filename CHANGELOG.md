@@ -3,6 +3,25 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.31] - 2026-12-10
+
+Book scripts for Chapter 10, Section 10.6.5 (Step 20a).
+
+### Added
+- `book/ch10/run_advection.py` with the commands `run` and `summary`:
+  the problem of Section 5.8 (K of BLS test case 3, b of problem 3,
+  u = sin(2 pi x) sin(2 pi y)) with the advection scaled by beta = 1,
+  10 and a constant reaction equal to 0, to the nominal coercivity
+  threshold c_thr = |b|_inf^2 / kappa_* = 36 beta^2 (constants C_0 and
+  min(1, c_*) set to 1), and to 10 c_thr. Both advection forms of
+  `vemkit.elliptic` (`ext`, `int`), Voronoi meshes n = 8-64,
+  k = 1, 2, 3. Output: `output/advection.csv` and
+  `output/advection_summary.txt`.
+- `book/README.md`: entries for the new script.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.31.
+
 ## [0.0.30] - 2026-12-10
 
 Book scripts for Chapter 10, Section 10.3 (Step 19b).

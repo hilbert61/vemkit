@@ -3,6 +3,29 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.32] - 2026-12-10
+
+Book script for Chapter 11, Section 11.7 (Step 21a).
+
+### Added
+- `book/ch11/run_stabfree.py`: local inf-sup constants beta_E of the
+  stabilization-free methods (eq:stb-free-infsup), enhanced space,
+  k = 1, 2, for the divergence-free enrichment (degree l from the rank
+  test, reported at l_rank, l_rank + 1, l_rank + 2, with the count
+  l_count of eq:stb-free-count) and for the macro-element space on the
+  fan. The matrix of the projected gradients is exact (Green's formula
+  on the degrees of freedom); the energy comes from the reconstruction
+  of `virtual_fem.py` (regular N-gons, N = 4-12; stretched hexagon,
+  a = 1-8) or, on the unit square with a short edge eps = 1e-1 to
+  1e-4, from two Delaunay meshes graded towards the short edge.
+  Checks: dimension of the macro space against an independent count,
+  [P_k]^2 contained in it, largest ratio <= 1. Output:
+  `output/stabfree.txt`.
+- `book/README.md`: entry for the new script.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.32.
+
 ## [0.0.31] - 2026-12-10
 
 Book scripts for Chapter 10, Section 10.6.5 (Step 20a).

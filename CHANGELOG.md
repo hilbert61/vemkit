@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.16] - 2026-12-10
+
+Global solver for plane linear elasticity (Step 14b).
+
+### Added
+- `vemkit.elasticity`: `SeparableField`, `polynomial_field`,
+  `smooth_field` (exact fields with closed-form derivatives);
+  `ElasticProblem` (load, stress, traction, pressure, Dirichlet and
+  traction faces); `elastic_local_systems`, `solve_elasticity`,
+  `ElasticSolution` (unknowns ordered by component);
+  `compute_elastic_errors`, `ElasticErrorRecord`, `write_elastic_csv`
+  (book, Chapter 20).
+- Tests: polynomial reproduction with Dirichlet and traction data,
+  rigid-motion patch test, convergence on squares, loss of one L2
+  order of the k = 2 load of the book, robustness of the split form
+  and locking of the standard form, equivalence with the mixed
+  displacement-pressure system (Proposition 20.10).
+
 ## [0.0.15] - 2026-12-10
 
 Local element for plane linear elasticity (Step 14a).

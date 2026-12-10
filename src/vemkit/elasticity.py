@@ -1,4 +1,12 @@
-"""Local virtual element of degree k for plane linear elasticity.
+"""Virtual elements of degree k for plane linear elasticity.
+
+The first part of the module is the local element (step 14a); the
+second part holds exact displacement fields, the problem, the global
+solver and the errors (step 14b). The global unknowns are ordered by
+component, ``u[c N_s + i]`` with ``N_s`` the scalar dofs of
+``vemkit.dofs.GlobalDofs``; the Dirichlet data are imposed strongly on
+the nodal dofs, the traction ``sigma(u) n`` through
+``vemkit.assembly.neumann_load`` on each component.
 
 Book, Chapter 20, Sections 20.2-20.3. The displacement space is the
 componentwise space ``[V_k(E)]^2`` of Chapter 4 (``eq:ela-local-space``),
@@ -46,16 +54,36 @@ Local forms:
 
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass, field
 from functools import cached_property
 
 import numpy as np
+import scipy.sparse.linalg as spla
 
+from .assembly import assemble_global, neumann_load
+from .dofs import GlobalDofs
 from .local2d import LocalElement
 from .polynomials import index, n_poly
 from .quadrature import region_rule
+from .solve import dirichlet_dofs
 
-__all__ = ["ENERGIES", "FORMS", "LOADS", "ElasticLocalElement",
-           "lame_from_young"]
+__all__ = [
+    "ENERGIES",
+    "FORMS",
+    "LOADS",
+    "ElasticErrorRecord",
+    "ElasticLocalElement",
+    "ElasticProblem",
+    "ElasticSolution",
+    "SeparableField",
+    "compute_elastic_errors",
+    "elastic_local_systems",
+    "lame_from_young",
+    "polynomial_field",
+    "smooth_field",
+    "solve_elasticity",
+    "write_elastic_csv",
+]
 
 FORMS = ("standard", "split")
 ENERGIES = ("eps", "C")
@@ -465,3 +493,418 @@ class ElasticLocalElement:
         return np.column_stack([two_mu * eps[:, 0] + self.lam * vol,
                                 two_mu * eps[:, 1] + self.lam * vol,
                                 two_mu * eps[:, 2]])
+
+
+# ----------------------------------------------------------------------
+# exact displacement fields
+# ----------------------------------------------------------------------
+def _poly1d(c):
+    """``t^c`` and its derivatives: ``f(t, n)``."""
+    def f(t, n):
+        if n > c:
+            return np.zeros_like(t)
+        coef = float(np.prod(np.arange(c - n + 1, c + 1))) if n else 1.0
+        return coef * t ** (c - n)
+    return f
+
+
+def _sin(a, w):
+    """``sin(w t + a)`` and its derivatives."""
+    def f(t, n):
+        return w ** n * np.sin(w * t + a + 0.5 * np.pi * n)
+    return f
+
+
+def _sin2(w):
+    """``sin(w t)^2 = (1 - cos(2 w t)) / 2`` and its derivatives."""
+    def f(t, n):
+        if n == 0:
+            return np.sin(w * t) ** 2
+        return -0.5 * (2 * w) ** n * np.cos(2 * w * t + 0.5 * np.pi * n)
+    return f
+
+
+class SeparableField:
+    """Vector field ``u_c = sum coef g(x) h(y)`` with exact derivatives.
+
+    Parameters
+    ----------
+    terms : list of (c, coef, g, h)
+        Component ``c`` (0 or 1), coefficient, and the 1D functions
+        ``g(t, n)``, ``h(t, n)`` returning the ``n``-th derivative.
+    name : str
+    """
+
+    def __init__(self, terms, name: str = "field") -> None:
+        self.terms = list(terms)
+        self.name = name
+
+    def derivative(self, x, a: int, b: int) -> np.ndarray:
+        """``d^a/dx^a d^b/dy^b u`` at points, shape ``(m, 2)``."""
+        x = np.atleast_2d(np.asarray(x, dtype=float))
+        out = np.zeros((len(x), 2))
+        for c, coef, g, h in self.terms:
+            out[:, c] += coef * g(x[:, 0], a) * h(x[:, 1], b)
+        return out
+
+    def value(self, x) -> np.ndarray:
+        """``u``, shape ``(m, 2)``."""
+        return self.derivative(x, 0, 0)
+
+    def gradient(self, x) -> np.ndarray:
+        """``G[:, i, j] = d u_i / d x_j``, shape ``(m, 2, 2)``."""
+        return np.stack([self.derivative(x, 1, 0),
+                         self.derivative(x, 0, 1)], axis=2)
+
+    def divergence(self, x) -> np.ndarray:
+        """``div u``."""
+        return self.derivative(x, 1, 0)[:, 0] + \
+            self.derivative(x, 0, 1)[:, 1]
+
+    def strain(self, x) -> np.ndarray:
+        """``eps_11, eps_22, eps_12``, shape ``(m, 3)``."""
+        g = self.gradient(x)
+        return np.column_stack([g[:, 0, 0], g[:, 1, 1],
+                                0.5 * (g[:, 0, 1] + g[:, 1, 0])])
+
+    def laplacian(self, x) -> np.ndarray:
+        """``Delta u``, shape ``(m, 2)``."""
+        return self.derivative(x, 2, 0) + self.derivative(x, 0, 2)
+
+    def grad_div(self, x) -> np.ndarray:
+        """``grad div u``, shape ``(m, 2)``."""
+        dxx, dyy = self.derivative(x, 2, 0), self.derivative(x, 0, 2)
+        dxy = self.derivative(x, 1, 1)
+        return np.column_stack([dxx[:, 0] + dxy[:, 1],
+                                dxy[:, 0] + dyy[:, 1]])
+
+
+def polynomial_field(k: int, seed: int = 0) -> SeparableField:
+    """Random vector polynomial of degree ``k`` (exact for ``V_k``)."""
+    rng = np.random.default_rng(seed)
+    terms = []
+    for c in range(2):
+        for a in range(k + 1):
+            for b in range(k + 1 - a):
+                terms.append((c, float(rng.uniform(-1, 1)), _poly1d(a),
+                              _poly1d(b)))
+    return SeparableField(terms, f"poly{k}")
+
+
+def smooth_field(lam: float, mu: float) -> SeparableField:
+    """``u = curl psi + c grad phi`` on the unit square.
+
+    ``psi = sin(pi x)^2 sin(pi y)^2`` (``curl psi`` vanishes on the
+    boundary of the unit square), ``phi = sin(pi x) sin(pi y)``,
+    ``c = mu / (mu + lambda)``. The pressure ``lambda div u =
+    lambda mu / (mu + lambda) Delta phi`` and the load stay bounded as
+    ``lambda -> infinity``.
+    """
+    w = np.pi
+    c = mu / (mu + lam)
+    s2, s = _sin2(w), _sin(0.0, w)
+
+    def d(f, n):                 # n-th derivative of a 1D function
+        return lambda t, m: f(t, m + n)
+
+    terms = [
+        (0, 1.0, s2, d(s2, 1)),          # d psi / dy
+        (1, -1.0, d(s2, 1), s2),         # -d psi / dx
+        (0, c, d(s, 1), s),              # c d phi / dx
+        (1, c, s, d(s, 1)),              # c d phi / dy
+    ]
+    return SeparableField(terms, "curl+grad")
+
+
+# ----------------------------------------------------------------------
+# problem
+# ----------------------------------------------------------------------
+class ElasticProblem:
+    """Plane elasticity ``-div sigma(u) = f`` with given exact solution.
+
+    Parameters
+    ----------
+    exact : SeparableField
+    lam, mu : float
+    dirichlet : callable, optional
+        ``dirichlet(midpoints) -> bool array`` selects the Dirichlet
+        boundary faces; default: the whole boundary. The other boundary
+        faces carry the traction ``sigma(u) n``.
+    """
+
+    def __init__(self, exact, lam: float, mu: float,
+                 dirichlet=None) -> None:
+        self.exact = exact
+        self.lam = float(lam)
+        self.mu = float(mu)
+        self.dirichlet = dirichlet
+
+    def f(self, x) -> np.ndarray:
+        """``-mu Delta u - (lambda + mu) grad div u``, shape ``(m, 2)``."""
+        return -self.mu * self.exact.laplacian(x) \
+            - (self.lam + self.mu) * self.exact.grad_div(x)
+
+    def stress(self, x) -> np.ndarray:
+        """``sigma_11, sigma_22, sigma_12``, shape ``(m, 3)``."""
+        e = self.exact.strain(x)
+        tr = e[:, 0] + e[:, 1]
+        return np.column_stack([2 * self.mu * e[:, 0] + self.lam * tr,
+                                2 * self.mu * e[:, 1] + self.lam * tr,
+                                2 * self.mu * e[:, 2]])
+
+    def pressure(self, x) -> np.ndarray:
+        """``p = lambda div u``."""
+        return self.lam * self.exact.divergence(x)
+
+    def g_dirichlet(self, x) -> np.ndarray:
+        """Dirichlet data, shape ``(m, 2)``."""
+        return self.exact.value(x)
+
+    def traction(self, x, normal) -> np.ndarray:
+        """``sigma(u) n``, shape ``(m, 2)``."""
+        s = self.stress(x)
+        n = np.asarray(normal, dtype=float)
+        return np.column_stack([s[:, 0] * n[0] + s[:, 2] * n[1],
+                                s[:, 2] * n[0] + s[:, 1] * n[1]])
+
+    def dirichlet_faces(self, mesh) -> np.ndarray:
+        """Boundary faces with Dirichlet conditions."""
+        bf = np.asarray(mesh.bnd_face_list, dtype=np.int64)
+        if self.dirichlet is None:
+            return bf
+        mid = mesh.face_mid_array[bf]
+        return bf[np.asarray(self.dirichlet(mid), dtype=bool)]
+
+    def neumann_faces(self, mesh) -> np.ndarray:
+        """Boundary faces with traction conditions."""
+        bf = np.asarray(mesh.bnd_face_list, dtype=np.int64)
+        return np.setdiff1d(bf, self.dirichlet_faces(mesh))
+
+
+# ----------------------------------------------------------------------
+# global solver
+# ----------------------------------------------------------------------
+@dataclass
+class ElasticSolution:
+    """Virtual element solution of a plane elasticity problem.
+
+    The global unknowns are ordered by component: ``u[c N_s + i]`` is
+    component ``c`` of the scalar dof ``i`` of ``gdofs``
+    (``N_s = gdofs.n_dofs``).
+    """
+
+    mesh: object
+    k: int
+    gdofs: GlobalDofs
+    lam: float
+    mu: float
+    u: np.ndarray
+    residual: float = 0.0
+    options: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)
+
+    @property
+    def n_dofs(self) -> int:
+        """Number of global unknowns, ``2 N_s``."""
+        return 2 * self.gdofs.n_dofs
+
+    def local_to_global(self, region: int) -> np.ndarray:
+        """Global indices of the local dofs of a region."""
+        g = self.gdofs.local_to_global(region)
+        return np.concatenate([g, g + self.gdofs.n_dofs])
+
+    def local_dofs(self, region: int) -> np.ndarray:
+        """Local dofs of the solution on a region."""
+        return self.u[self.local_to_global(region)]
+
+    def element(self, region: int) -> ElasticLocalElement:
+        """Local element of a region."""
+        return ElasticLocalElement(self.mesh, region, self.k, self.lam,
+                                   self.mu)
+
+    def vertex_values(self) -> np.ndarray:
+        """Displacement at the mesh vertices, shape ``(nV, 2)``."""
+        nv, ns = self.mesh.n_vertex(), self.gdofs.n_dofs
+        return np.column_stack([self.u[:nv], self.u[ns:ns + nv]])
+
+
+def elastic_local_systems(mesh, k: int, problem, gdofs: GlobalDofs, *,
+                          form: str = "standard", tau: float = 1.0,
+                          load: str = "low",
+                          quad_degree: int | None = None):
+    """Local systems of the elasticity problem, element by element.
+
+    Yields ``(g, ke, fe)`` as ``vemkit.assembly.poisson_local_systems``.
+    """
+    ns = gdofs.n_dofs
+    for r in range(mesh.n_region()):
+        el = ElasticLocalElement(mesh, r, k, problem.lam, problem.mu)
+        g = gdofs.local_to_global(r)
+        yield (np.concatenate([g, g + ns]), el.stiffness(form, tau),
+               el.load(problem.f, load, quad_degree))
+
+
+def solve_elasticity(mesh, k: int, problem, *, form: str = "standard",
+                     tau: float = 1.0, load: str = "low",
+                     quad_degree: int | None = None) -> ElasticSolution:
+    """Solve plane elasticity with the virtual element method.
+
+    Parameters
+    ----------
+    mesh : meshmanager.Mesh2D
+    k : int
+    problem : ElasticProblem
+        At least one Dirichlet face is required.
+    form : {"standard", "split"}
+        As in ``ElasticLocalElement.stiffness``.
+    tau : float
+        Factor of the stabilizing term.
+    load : {"low", "enhanced"}
+        As in ``ElasticLocalElement.load``.
+    quad_degree : int, optional
+        Degree of the region rule of the load.
+
+    Returns
+    -------
+    ElasticSolution
+    """
+    gdofs = GlobalDofs(mesh, k)
+    ns = gdofs.n_dofs
+    n = 2 * ns
+    K, F = assemble_global(  # noqa: N806
+        elastic_local_systems(mesh, k, problem, gdofs, form=form, tau=tau,
+                              load=load, quad_degree=quad_degree), n)
+    d_faces = problem.dirichlet_faces(mesh)
+    if len(d_faces) == 0:
+        raise ValueError("pure traction problems are not supported; "
+                         "select at least one Dirichlet face")
+    n_faces = problem.neumann_faces(mesh)
+    if len(n_faces):
+        for c in range(2):
+            F[c * ns:(c + 1) * ns] += neumann_load(
+                mesh, gdofs, n_faces,
+                lambda x, nor, c=c: problem.traction(x, nor)[:, c])
+    nodes = dirichlet_dofs(gdofs, d_faces)
+    values = problem.g_dirichlet(gdofs.node_coords[nodes])
+    fixed = np.concatenate([nodes, nodes + ns])
+    u = np.zeros(n)
+    u[fixed] = np.concatenate([values[:, 0], values[:, 1]])
+    free = np.setdiff1d(np.arange(n), fixed)
+    rhs = F[free] - K[free][:, fixed] @ u[fixed]
+    A = K[free][:, free].tocsc()  # noqa: N806
+    u[free] = spla.spsolve(A, rhs)
+    nrm = np.linalg.norm(rhs)
+    res = np.linalg.norm(A @ u[free] - rhs)
+    info = dict(n_dofs=n, n_unknowns=len(free), nnz=int(A.nnz))
+    return ElasticSolution(mesh, k, gdofs, problem.lam, problem.mu, u,
+                           float(res / nrm if nrm > 0 else res),
+                           dict(form=form, tau=tau, load=load), info)
+
+
+# ----------------------------------------------------------------------
+# errors
+# ----------------------------------------------------------------------
+@dataclass
+class ElasticErrorRecord:
+    """Errors of one elasticity run.
+
+    The relative errors divide by the same norm of the exact solution.
+    """
+
+    n_region: int
+    n_face: int
+    n_vertex: int
+    n_dofs: int
+    h_max: float
+    residual: float
+    h1_abs: float
+    h1_rel: float
+    l2_abs: float
+    l2_rel: float
+    stress_abs: float
+    stress_rel: float
+    pressure_abs: float
+    pressure_rel: float
+
+    def as_dict(self) -> dict:
+        """Return the record as a dictionary."""
+        return asdict(self)
+
+
+def compute_elastic_errors(sol: ElasticSolution, problem,
+                           quad_degree: int | None = None
+                           ) -> ElasticErrorRecord:
+    """Errors of a discrete solution against the exact solution.
+
+    - ``h1``: ``||grad u - grad Pi u_h||`` with the projection of the
+      form (``Pi^C`` standard, ``Pi^eps`` split);
+    - ``l2``: ``||u - Pi^0_k u_h||``, enhanced ``L^2`` projection of each
+      component;
+    - ``stress``: ``||sigma(u) - sigma_h||``, with ``sigma_h`` from
+      ``ElasticLocalElement.projected_stress`` (Frobenius norm);
+    - ``pressure``: ``||lambda div u - p_h||`` with ``p_h = lambda
+      Pi^0_{k-1} div u_h`` (split) or ``lambda div Pi^C u_h``
+      (standard).
+    """
+    mesh, k = sol.mesh, sol.k
+    form = sol.options.get("form", "standard")
+    energy = "C" if form == "standard" else "eps"
+    deg = 2 * k + 4 if quad_degree is None else int(quad_degree)
+    acc = dict(e1=0.0, n1=0.0, e0=0.0, n0=0.0, es=0.0, nss=0.0, ep=0.0,
+               np_=0.0)
+    for r in range(mesh.n_region()):
+        el = sol.element(r)
+        x, w = region_rule(mesh, r, deg)
+        uh = sol.local_dofs(r)
+        m = el.monomials
+        coef = el.T @ (el.pi_star(energy) @ uh)
+        npk = n_poly(k)
+        grads = m.gradients(x)                              # (q, npk, 2)
+        gh = np.stack([np.einsum("pas,a->ps", grads, coef[:npk]),
+                       np.einsum("pas,a->ps", grads, coef[npk:])], axis=1)
+        g = problem.exact.gradient(x)
+        acc["e1"] += w @ ((g - gh) ** 2).sum(axis=(1, 2))
+        acc["n1"] += w @ (g ** 2).sum(axis=(1, 2))
+        n = el.n_scalar
+        vals = el.scalar.basis.values(x)
+        uh0 = np.column_stack([vals @ (el.scalar.pi_zero_star @ uh[:n]),
+                               vals @ (el.scalar.pi_zero_star @ uh[n:])])
+        u = problem.exact.value(x)
+        acc["e0"] += w @ ((u - uh0) ** 2).sum(axis=1)
+        acc["n0"] += w @ (u ** 2).sum(axis=1)
+        s = problem.stress(x)
+        sh = el.projected_stress(uh, x, form)
+        ds = s - sh
+        wts = np.array([1.0, 1.0, 2.0])
+        acc["es"] += w @ ((ds ** 2) @ wts)
+        acc["nss"] += w @ ((s ** 2) @ wts)
+        p = problem.pressure(x)
+        if form == "split":
+            ph = sol.lam * (m.values(x)[:, :n_poly(k - 1)]
+                            @ (el.pi_div_star @ uh))
+        else:
+            ph = sol.lam * (gh[:, 0, 0] + gh[:, 1, 1])
+        acc["ep"] += w @ (p - ph) ** 2
+        acc["np_"] += w @ p ** 2
+
+    def pair(e, nrm):
+        a = float(np.sqrt(acc[e]))
+        b = float(np.sqrt(acc[nrm]))
+        return a, (a / b if b > 0 else a)
+
+    return ElasticErrorRecord(
+        mesh.n_region(), mesh.n_face(), mesh.n_vertex(), sol.n_dofs,
+        float(mesh.h_max()), float(sol.residual),
+        *pair("e1", "n1"), *pair("e0", "n0"), *pair("es", "nss"),
+        *pair("ep", "np_"))
+
+
+def write_elastic_csv(path, records) -> None:
+    """Write ``ElasticErrorRecord`` objects to a CSV file."""
+    names = list(ElasticErrorRecord.__dataclass_fields__)
+    with open(path, "w") as out:
+        out.write(",".join(names) + "\n")
+        for r in records:
+            d = r.as_dict()
+            out.write(",".join(repr(d[n]) if isinstance(d[n], float)
+                               else str(d[n]) for n in names) + "\n")

@@ -198,3 +198,6 @@ def test_convergence(k, tmp_path):
     lines = path.read_text().splitlines()
     assert lines[0].startswith("problem,k,")
     assert len(lines) == 3
+    assert "np." not in path.read_text()
+    assert all(type(v) in (str, int, float)
+               for v in recs[0].as_dict().values())

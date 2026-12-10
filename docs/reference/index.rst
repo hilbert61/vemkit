@@ -22,6 +22,7 @@ This part is the manual for users and developers.
    layered
    parabolic
    loads
+   mixed
 
 .. automodule:: vemkit
    :members:

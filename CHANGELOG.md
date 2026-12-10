@@ -3,6 +3,20 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.28] - 2026-12-10
+
+Figure for Chapter 24, Section 24.7 (Step 18c).
+
+### Added
+- `book/ch24/fig_heat.py` and `book/ch24/_style.py`: figure
+  `book/ch24/figs/heat.pdf`, three panels: (a) relative H1 and L2
+  errors at T against N, Crank-Nicolson, Voronoi meshes, k = 1, 2, 3;
+  (b) time error against dt on the Voronoi mesh n = 16, k = 3,
+  backward Euler and Crank-Nicolson, and the Crank-Nicolson error
+  against the exact solution; (c) lambda_max h_min^2 with the mass
+  stabilization and lambda_max h_max^2 without it, Voronoi meshes.
+  Reads the run records of 0.0.27; no new runs.
+
 ## [0.0.27] - 2026-12-10
 
 Book scripts for Chapter 24, Section 24.7 (Step 18b).

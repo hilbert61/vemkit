@@ -1,0 +1,5 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.20, meshmanager 0.0.15, 2026-12-10 08:24
+# voronoi n = 64, stab = shear, {'n_steps': 40, 'tol': 1e-08, 'criterion': 'increment'}
+nu n_region n_dofs tip_x tip_y newton_total seconds
+0.3 4096 16388 -7.980038508593101 8.710017558804614 121 193.83
+0.4999 4096 16388 -5.825707327922872 6.936159131323797 200 304.49

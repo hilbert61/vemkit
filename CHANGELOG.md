@@ -3,6 +3,26 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.20] - 2026-12-10
+
+Book scripts for Chapter 21, Section 21.4 (Step 15c), and a second
+stopping test for the hyperelastic solver.
+
+### Added
+- `solve_hyperelastic(..., criterion="increment")`: a step also stops
+  when the last Newton update satisfies `||du|| <= tol * ||u -
+  u_prev||`. For nu = 0.4999 the residual stalls at a round-off floor
+  of about 1e-6, above `tol` times the load, and the residual test
+  cannot be met. The step record gains `increments`; `info` gains
+  `criterion`. One new test.
+- `book/ch21/run_hyperelastic.py` (Cook's membrane, neo-Hookean, k = 1,
+  Voronoi and quadrilateral meshes, three stabilizations, nu = 0.3 and
+  0.4999, 20 load steps, increment test with tol = 1e-8; reference on
+  a Voronoi mesh with n = 64 and 40 load steps) and
+  `book/ch21/fig_hyperelastic.py` (figure `book/ch21/figs/hyperelastic.pdf`
+  and `book/ch21/output/summary.txt`); run records in
+  `book/ch21/output`.
+
 ## [0.0.19] - 2026-12-10
 
 Global solver for plane-strain hyperelasticity (Step 15b).

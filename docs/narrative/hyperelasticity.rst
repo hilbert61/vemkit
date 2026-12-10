@@ -90,7 +90,18 @@ boundary. The stopping test compares the Euclidean norm of the reduced
 residual with the larger of two references, the linearized residual at
 the start of the step and the norm of the external load at that step,
 so that it applies both to steps driven by tractions and to steps
-driven by boundary displacements. If a Newton update would invert an
+driven by boundary displacements. For a nearly incompressible material this
+test can fail for a reason unrelated to convergence. The first iterate
+of a step carries volumetric forces several orders of magnitude larger
+than the load, and round-off in these forces sets a floor on the
+attainable residual; for the Poisson ratio 0.4999 of Section 21.4 the
+floor lies near one millionth, above the requested fraction of the
+load. A second test is therefore available, which stops a step when the
+last Newton update is small compared with the change of the solution
+during the step. Since Newton's method converges quadratically, the
+update reaches the round-off level one iteration after the residual
+reaches its floor, and the two tests give the same solution where both
+can be met. If a Newton update would invert an
 element, the update is halved; this safeguard is reported in the
 record of each step, and it is not used in the tests. The scaling of
 the third stabilization is frozen at the solution of the previous step

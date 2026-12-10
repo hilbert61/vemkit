@@ -274,3 +274,186 @@ def test_stress_postprocessing_on_linear_field():
            2 * MU * e[0, 1]]
     for form in ("standard", "split"):
         assert np.allclose(el.projected_stress(d, pts, form), sig)
+
+
+# ---------------------------------------------------------------------------
+# step 14b: fields, problem, global solver, errors
+# ---------------------------------------------------------------------------
+from vemkit.elasticity import (  # noqa: E402
+    ElasticErrorRecord,
+    ElasticProblem,
+    compute_elastic_errors,
+    polynomial_field,
+    smooth_field,
+    solve_elasticity,
+    write_elastic_csv,
+)
+from vemkit.errors import convergence_rates  # noqa: E402
+
+
+@pytest.mark.parametrize("field", ["poly", "smooth"])
+def test_field_derivatives_against_finite_differences(field):
+    f = polynomial_field(3, 2) if field == "poly" else smooth_field(LAM, MU)
+    x = RNG.random((7, 2))
+    h = 1e-5
+    for (a, b), dx in (((1, 0), (h, 0)), ((0, 1), (0, h))):
+        dx = np.array(dx)
+        fd = (f.value(x + dx) - f.value(x - dx)) / (2 * h)
+        assert np.allclose(fd, f.derivative(x, a, b), atol=1e-7)
+        for (a2, b2) in ((1, 0), (0, 1)):
+            fd2 = (f.derivative(x + dx, a2, b2)
+                   - f.derivative(x - dx, a2, b2)) / (2 * h)
+            assert np.allclose(fd2, f.derivative(x, a + a2, b + b2),
+                               atol=1e-6)
+
+
+def test_smooth_field_pressure_and_load_bounded():
+    x = RNG.random((50, 2))
+    f1 = np.abs(ElasticProblem(smooth_field(1.0, MU), 1.0, MU).f(x)).max()
+    for lam in (1.0, 1e4, 1e8):
+        pb = ElasticProblem(smooth_field(lam, MU), lam, MU)
+        assert np.abs(pb.pressure(x)).max() < 2 * np.pi ** 2 * MU
+        assert np.abs(pb.f(x)).max() < 2.0 * f1
+    # the curl part vanishes on the boundary of the unit square
+    b = np.array([[0.0, 0.3], [1.0, 0.6], [0.2, 0.0], [0.7, 1.0]])
+    u = smooth_field(1e20, MU).value(b)
+    assert np.allclose(u, 0.0, atol=1e-12)
+
+
+def left(mid):
+    return mid[:, 0] < 1e-12
+
+
+@pytest.mark.parametrize("form", ["standard", "split"])
+@pytest.mark.parametrize("name", ["remapped", "voronoi", "octagons"])
+def test_polynomial_solutions_are_reproduced(name, form):
+    mesh = MESHES[name]()
+    for k in (1, 2, 3):
+        for dirichlet in (None, left):
+            pb = ElasticProblem(polynomial_field(k, k), LAM, MU, dirichlet)
+            sol = solve_elasticity(mesh, k, pb, form=form)
+            r = compute_elastic_errors(sol, pb)
+            assert r.h1_rel < 1e-10
+            assert r.l2_rel < 1e-10
+            assert r.stress_rel < 1e-10
+            assert np.allclose(sol.vertex_values(),
+                               pb.exact.value(mesh.coords), atol=1e-10)
+
+
+def test_rigid_motion_patch_test_with_traction():
+    """Rigid motion, clamped on the left side, zero traction elsewhere."""
+    from vemkit.elasticity import SeparableField, _poly1d
+    one, t = _poly1d(0), _poly1d(1)
+    fld = SeparableField([(0, 0.3, one, one), (0, -1.1, one, t),
+                          (1, -0.4, one, one), (1, 1.1, t, one)], "rigid")
+    mesh = voronoi_mesh(30, seed=3, lloyd=5)
+    assert np.allclose(fld.value(mesh.coords), rigid(mesh.coords))
+    for k in (1, 2):
+        pb = ElasticProblem(fld, LAM, MU, left)
+        assert np.allclose(pb.traction(mesh.coords, [1.0, 0.0]), 0.0)
+        sol = solve_elasticity(mesh, k, pb, form="split")
+        assert np.allclose(sol.vertex_values(), rigid(mesh.coords),
+                           atol=1e-11)
+
+
+@pytest.mark.parametrize("k", [1, 2, 3])
+def test_convergence_on_squares(k):
+    recs = []
+    for n in (4, 8, 16):
+        pb = ElasticProblem(smooth_field(LAM, MU), LAM, MU)
+        sol = solve_elasticity(quad_mesh(n), k, pb, form="split",
+                               load="enhanced")
+        recs.append(compute_elastic_errors(sol, pb))
+    assert convergence_rates(recs, "h1_rel")[-1] > k - 0.15
+    assert convergence_rates(recs, "l2_rel")[-1] > k + 1 - 0.2
+    assert convergence_rates(recs, "stress_rel")[-1] > k - 0.15
+
+
+def test_low_load_loses_one_order_in_l2_for_k2():
+    rates = {}
+    for load in ("low", "enhanced"):
+        recs = []
+        for n in (8, 16):
+            pb = ElasticProblem(smooth_field(LAM, MU), LAM, MU)
+            sol = solve_elasticity(quad_mesh(n), 2, pb, form="split",
+                                   load=load)
+            recs.append(compute_elastic_errors(sol, pb))
+        rates[load] = convergence_rates(recs, "l2_rel")[-1]
+    assert 1.8 < rates["low"] < 2.2
+    assert rates["enhanced"] > 2.8
+
+
+@pytest.mark.parametrize("k", [1, 2])
+def test_split_form_robust_and_standard_form_locks(k):
+    mesh = quad_mesh(8)
+    err = {}
+    for form in ("standard", "split"):
+        for lam in (1.0, 1e8):
+            pb = ElasticProblem(smooth_field(lam, 1.0), lam, 1.0)
+            sol = solve_elasticity(mesh, k, pb, form=form)
+            err[form, lam] = compute_elastic_errors(sol, pb).h1_rel
+    assert err["split", 1e8] < 1.2 * err["split", 1.0]
+    assert err["standard", 1e8] > 0.9          # locked: no approximation
+    assert err["standard", 1.0] < 0.5
+
+
+def test_mixed_formulation_gives_the_split_displacement():
+    """Proposition 20.10: eliminating p_h = lambda Pi^0_{k-1} div u_h."""
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
+
+    from vemkit.dofs import GlobalDofs
+    from vemkit.solve import dirichlet_dofs
+    mesh = voronoi_mesh(20, seed=4, lloyd=5)
+    k, lam = 2, 50.0
+    pb = ElasticProblem(smooth_field(lam, MU), lam, MU)
+    sol = solve_elasticity(mesh, k, pb, form="split")
+    gd = GlobalDofs(mesh, k)
+    ns, n = gd.n_dofs, 2 * gd.n_dofs
+    m1 = n_poly(k - 1)
+    npr = mesh.n_region() * m1
+    a = sp.lil_matrix((n + npr, n + npr))
+    f = np.zeros(n + npr)
+    for r in range(mesh.n_region()):
+        el = ElasticLocalElement(mesh, r, k, lam, MU)
+        g = gd.local_to_global(r)
+        g2 = np.concatenate([g, g + ns])
+        p = el.pi_star("eps")
+        q = np.eye(el.n_dofs) - el.pi("eps")
+        shear = 2 * MU * (p.T @ el.G_eps @ p + q.T @ q)
+        bdiv = el._H_low @ el.pi_div_star          # int div v m_b
+        gp = n + r * m1 + np.arange(m1)
+        a[np.ix_(g2, g2)] += shear
+        a[np.ix_(g2, gp)] += bdiv.T
+        a[np.ix_(gp, g2)] += bdiv
+        a[np.ix_(gp, gp)] -= el._H_low / lam
+        f[g2] += el.load(pb.f)
+    a = a.tocsr()
+    nodes = dirichlet_dofs(gd, pb.dirichlet_faces(mesh))
+    vals = pb.g_dirichlet(gd.node_coords[nodes])
+    fixed = np.concatenate([nodes, nodes + ns])
+    x = np.zeros(n + npr)
+    x[fixed] = np.concatenate([vals[:, 0], vals[:, 1]])
+    free = np.setdiff1d(np.arange(n + npr), fixed)
+    x[free] = spla.spsolve(a[free][:, free].tocsc(),
+                           f[free] - a[free][:, fixed] @ x[fixed])
+    assert np.allclose(x[:n], sol.u, atol=1e-10)
+    for r in range(mesh.n_region()):
+        el = sol.element(r)
+        ph = x[n + r * m1:n + (r + 1) * m1]
+        assert np.allclose(ph, lam * el.pi_div_star @ sol.local_dofs(r),
+                           atol=1e-8)
+
+
+def test_pure_traction_raises_and_csv(tmp_path):
+    pb = ElasticProblem(polynomial_field(1), LAM, MU,
+                        dirichlet=lambda mid: np.zeros(len(mid), bool))
+    with pytest.raises(ValueError):
+        solve_elasticity(quad_mesh(2), 1, pb)
+    pb = ElasticProblem(polynomial_field(1), LAM, MU)
+    r = compute_elastic_errors(solve_elasticity(quad_mesh(2), 1, pb), pb)
+    assert isinstance(r, ElasticErrorRecord)
+    path = tmp_path / "e.csv"
+    write_elastic_csv(path, [r, r])
+    lines = path.read_text().splitlines()
+    assert len(lines) == 3 and lines[0].startswith("n_region,")

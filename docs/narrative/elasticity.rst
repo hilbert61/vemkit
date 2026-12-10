@@ -80,3 +80,57 @@ exactly three zero eigenvalues. Both forms reproduce the exact bilinear
 form when one argument is a vector polynomial and the other an
 arbitrary virtual function, and on triangles with :math:`k=1` both
 coincide with the stiffness matrix of the linear finite element.
+
+Linear elasticity: the global solver
+====================================
+
+The second part of the module solves plane elasticity problems on a
+mesh. The global unknowns are those of the scalar space for each
+component, numbered as in the scalar solver and ordered by component.
+The local stiffness matrices and load vectors are summed into a sparse
+matrix. The Dirichlet data are imposed strongly on the nodal degrees of
+freedom of the Dirichlet faces, and the traction on the other boundary
+faces enters each component through the Neumann load of the scalar
+solver. At least one Dirichlet face is required, since the rigid
+motions would otherwise remain undetermined. The reduced system is
+symmetric and positive definite, and it is solved by a sparse direct
+method.
+
+The test problems are built from an exact displacement written as a sum
+of separable terms, products of a function of :math:`x` and a function
+of :math:`y` whose derivatives are known in closed form. The load, the
+stress, the traction and the pressure :math:`p=\lambda\,\mathrm{div}\,u`
+follow from the derivatives. Two fields are provided. The first is a
+random vector polynomial of degree :math:`k`, which the method must
+reproduce up to round-off. The second is the sum of the curl of
+:math:`\sin^2(\pi x)\sin^2(\pi y)` and of the gradient of
+:math:`\sin(\pi x)\sin(\pi y)` multiplied by :math:`\mu/(\mu+\lambda)`.
+With this scaling, the pressure and the load remain bounded as
+:math:`\lambda` grows, which is the setting of the locking-free
+estimate of Section 20.3.
+
+The errors are measured on the projections of the discrete solution.
+The gradient error uses the projection of the chosen form, the
+:math:`L^2` error the enhanced projection of each component, and the
+stress error the stress computed from the projected strain. The
+pressure error compares :math:`\lambda\,\mathrm{div}\,u` with
+:math:`\lambda` times the projected divergence in the split form, and
+with :math:`\lambda` times the divergence of the projection in the
+standard form.
+
+The tests check that polynomial solutions of degree :math:`k` are
+reproduced on remapped quadrilaterals, Voronoi cells and nonconvex
+octagons, with Dirichlet data on the whole boundary or on one side and
+traction on the others, and that a rigid motion clamped on one side is
+reproduced. On squares, the smooth solution converges with order
+:math:`k` in the gradient and in the stress, and with order
+:math:`k+1` in :math:`L^2` with the enhanced load. With the load of
+the book, which uses the projection onto the constants for
+:math:`k=2`, the :math:`L^2` order drops to two, as the analysis of
+Chapter 10 predicts for the analogous scalar load. A test with
+:math:`\lambda` equal to one and to :math:`10^8` shows that the split
+form keeps its accuracy, while the standard form loses it completely.
+Finally, a mixed displacement and pressure system is assembled from the
+same local matrices, and its solution coincides with the split
+solution, with the pressure equal to :math:`\lambda` times the
+projected divergence, as Proposition 20.10 of the book states.

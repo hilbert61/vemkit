@@ -71,3 +71,50 @@ Notes
   ``test_strain_projection_breaks_consistency_of_standard_form``).
 - On triangles with ``k = 1``, both forms equal the linear finite
   element matrix (no stabilization).
+
+Global solver (step 14b)
+------------------------
+
+Exact fields:
+
+- ``SeparableField(terms, name)``: ``u_c = sum coef g(x) h(y)``,
+  ``terms`` of ``(c, coef, g, h)`` with ``g(t, n)`` the ``n``-th
+  derivative; methods ``derivative(x, a, b)``, ``value``, ``gradient``
+  (``G[:, i, j] = d u_i / d x_j``), ``divergence``, ``strain``
+  (``eps_11, eps_22, eps_12``), ``laplacian``, ``grad_div``.
+- ``polynomial_field(k, seed=0)``: random vector polynomial of degree
+  ``k``.
+- ``smooth_field(lam, mu)``: ``curl psi + mu/(mu + lam) grad phi``,
+  ``psi = sin^2(pi x) sin^2(pi y)``, ``phi = sin(pi x) sin(pi y)``,
+  unit square; pressure and load bounded in ``lam``.
+
+Problem:
+
+- ``ElasticProblem(exact, lam, mu, dirichlet=None)``: ``f = -mu Delta
+  u - (lam + mu) grad div u``; ``stress``, ``pressure``,
+  ``g_dirichlet``, ``traction(x, normal)``, ``dirichlet_faces``,
+  ``neumann_faces`` (same selector convention as
+  ``vemkit.problems.PoissonProblem``).
+
+Solver:
+
+- ``elastic_local_systems(mesh, k, problem, gdofs, *, form, tau, load,
+  quad_degree)`` -> iterator of ``(g, ke, fe)``.
+- ``solve_elasticity(mesh, k, problem, *, form="standard", tau=1.0,
+  load="low", quad_degree=None)`` -> ``ElasticSolution``; raises
+  ``ValueError`` without Dirichlet faces.
+- ``ElasticSolution``: ``mesh, k, gdofs, lam, mu, u, residual,
+  options, info``; ``n_dofs = 2 N_s``, ``local_to_global(r)``,
+  ``local_dofs(r)``, ``element(r)``, ``vertex_values()`` -> ``(nV,
+  2)``.
+- Global order: ``u[c N_s + i]``.
+
+Errors:
+
+- ``compute_elastic_errors(sol, problem, quad_degree=None)`` ->
+  ``ElasticErrorRecord`` with ``h1`` (``Pi^C`` or ``Pi^eps`` by form),
+  ``l2`` (enhanced ``Pi^0_k``), ``stress`` (Frobenius), ``pressure``
+  (``lam Pi^0_{k-1} div u_h`` split, ``lam div Pi^C u_h`` standard);
+  absolute and relative values; fields ``h_max``, ``n_dofs`` work with
+  ``vemkit.errors.convergence_rates``.
+- ``write_elastic_csv(path, records)``.

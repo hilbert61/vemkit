@@ -3,10 +3,21 @@ r_h: with respect to h_max; r_N: with respect to N^(-1/2), N = number of flux an
 
 family   K     k      N           flux   r_h   r_N            div   r_h   r_N       pressure   r_h   r_N  pressure_proj   r_h   r_N
 voronoi  iso   0  16385      2.088e-02  0.96  1.03      2.009e-02  0.93  1.00      2.026e-02  0.96  1.03      2.581e-03  1.82  1.97
-voronoi  aniso 0  16385      2.094e-02  0.96  1.04      2.009e-02  0.93  1.00      2.038e-02  0.98  1.06      3.400e-03  1.83  1.98
+voronoi  aniso 0  16385      2.139e-02  0.98  1.06      2.008e-02  0.93  1.00      2.343e-02  1.31  1.41      1.206e-02  1.84  1.99
 voronoi  iso   1  49154      2.196e-04  1.87  2.02      2.067e-04  1.89  2.04      2.076e-04  1.91  2.06      1.943e-05  2.78  3.00
-voronoi  aniso 1  49154      2.184e-04  1.86  2.01      2.068e-04  1.88  2.03      2.081e-04  1.91  2.06      2.376e-05  2.78  3.00
+voronoi  aniso 1  49154      2.254e-04  1.87  2.01      2.069e-04  1.87  2.02      2.200e-04  2.07  2.23      7.536e-05  2.74  2.96
 quads    iso   0  12416      2.177e-02  1.04  1.00      2.097e-02  1.05  1.01      2.099e-02  1.05  1.02      9.082e-04  2.07  2.00
-quads    aniso 0  12416      2.184e-02  1.05  1.01      2.098e-02  1.05  1.01      2.102e-02  1.06  1.02      1.352e-03  2.09  2.02
+quads    aniso 0  12416      2.223e-02  1.05  1.02      2.097e-02  1.04  1.01      2.159e-02  1.17  1.13      5.127e-03  2.09  2.02
 quads    iso   1  41216      2.762e-04  2.09  2.01      2.613e-04  2.08  2.00      2.614e-04  2.08  2.00      8.060e-06  3.17  3.05
-quads    aniso 1  41216      2.760e-04  2.09  2.01      2.613e-04  2.08  2.01      2.615e-04  2.08  2.01      1.063e-05  3.15  3.03
+quads    aniso 1  41216      2.890e-04  2.09  2.01      2.612e-04  2.09  2.01      2.636e-04  2.12  2.04      3.441e-05  3.12  3.00
+
+Pressure error split element by element into orthogonal parts: ||p - Pi p|| = (||p - p_h||^2 - ||Pi p - p_h||^2)^(1/2) (absolute errors); its rates r_N between consecutive meshes, and the share ||Pi p - p_h|| / ||p - p_h|| on the finest mesh.
+
+voronoi  iso   0  r_N  0.97  0.96  0.99  1.00  share 0.13
+voronoi  aniso 0  r_N  0.97  0.96  0.99  1.00  share 0.51
+voronoi  iso   1  r_N  2.03  2.06  2.02  2.04  share 0.09
+voronoi  aniso 1  r_N  2.03  2.06  2.02  2.04  share 0.34
+quads    iso   0  r_N  0.88  1.01  1.00  1.01  share 0.04
+quads    aniso 0  r_N  0.88  1.01  1.00  1.01  share 0.24
+quads    iso   1  r_N  2.04  2.01  2.01  2.00  share 0.03
+quads    aniso 1  r_N  2.04  2.01  2.01  2.00  share 0.13

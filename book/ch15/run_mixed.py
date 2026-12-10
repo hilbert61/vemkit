@@ -11,7 +11,8 @@ pressure prescribed on the boundary, sparse direct solver.
 
 Problem: unit square, p = sin(pi x) sin(pi y) (zero on the boundary),
 u = -K grad p, f = div u, with two constant permeabilities:
-``iso`` (K = I) and ``aniso`` (K = [[2, 0.3], [0.3, 1]]).
+``iso`` (K = I) and ``aniso`` (K = R diag(10, 1) R^T, R the rotation by
+pi/6, approximately [[7.750, 3.897], [3.897, 3.250]]).
 
 Meshes: the families of Section 5.7, ``voronoi`` (n^2 cells, seed 1,
 20 Lloyd iterations) and ``quads`` (n x n quadrilaterals with the
@@ -70,8 +71,16 @@ OUT = Path(__file__).parent / "output"
 SIZES = (4, 8, 16, 32, 64)
 DEGREES = (0, 1)
 FAMILIES = ("voronoi", "quads")
-TENSORS = {"iso": np.eye(2),
-           "aniso": np.array([[2.0, 0.3], [0.3, 1.0]])}
+
+
+def anisotropic_tensor() -> np.ndarray:
+    """Return R diag(10, 1) R^T, R the rotation by pi/6."""
+    c, s = np.cos(np.pi / 6), np.sin(np.pi / 6)
+    rot = np.array([[c, -s], [s, c]])
+    return rot @ np.diag([10.0, 1.0]) @ rot.T
+
+
+TENSORS = {"iso": np.eye(2), "aniso": anisotropic_tensor()}
 ERRORS = ("flux_rel", "div_rel", "pressure_rel", "pressure_proj_rel")
 TOLERANCE = 0.2
 

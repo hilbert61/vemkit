@@ -1,14 +1,14 @@
-# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.35, meshmanager 0.0.16, 2026-12-10 23:31
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.37, meshmanager 0.0.16, 2026-12-11 00:47
 
 Patch test (n = 8, p of degree k + 1)
 patch voronoi k=0 iso: largest relative error 6.84e-16, residual 6.43e-16
-patch voronoi k=0 aniso: largest relative error 1.41e-15, residual 7.10e-16
+patch voronoi k=0 aniso: largest relative error 1.76e-15, residual 1.28e-15
 patch voronoi k=1 iso: largest relative error 5.15e-15, residual 1.12e-15
-patch voronoi k=1 aniso: largest relative error 4.56e-15, residual 1.39e-15
+patch voronoi k=1 aniso: largest relative error 7.93e-15, residual 2.50e-15
 patch quads k=0 iso: largest relative error 8.36e-16, residual 7.40e-16
-patch quads k=0 aniso: largest relative error 1.25e-15, residual 6.39e-16
+patch quads k=0 aniso: largest relative error 1.98e-15, residual 1.03e-15
 patch quads k=1 iso: largest relative error 7.65e-15, residual 1.38e-15
-patch quads k=1 aniso: largest relative error 5.83e-15, residual 1.34e-15
+patch quads k=1 aniso: largest relative error 7.06e-15, residual 2.37e-15
 
 Orders of the relative errors between consecutive meshes (n = 4 -> 8 -> 16 -> 32 -> 64), against h_max and against N^(-1/2), N the number of cells
 
@@ -28,17 +28,17 @@ voronoi k=0 iso: finest mesh 4096 cells, h_max 2.551e-02
 
 voronoi k=0 aniso: finest mesh 4096 cells, h_max 2.551e-02
   against h_max
-    flux_rel           finest 2.094e-02  orders  1.11  1.22  1.00  0.96  (expected 1)
-    div_rel            finest 2.009e-02  orders  1.01  1.14  0.95  0.93  (expected 1)
-    pressure_rel       finest 2.038e-02  orders  1.56  1.55  1.11  0.98  (expected 1)
-    pressure_proj_rel  finest 3.400e-03  orders  1.82  2.10  1.86  1.83  (expected 2)
-    verdict: orders as expected
+    flux_rel           finest 2.139e-02  orders  1.20  1.19  1.02  0.98  (expected 1)
+    div_rel            finest 2.008e-02  orders  1.04  1.16  0.96  0.93  (expected 1)
+    pressure_rel       finest 2.343e-02  orders  1.88  1.88  1.60  1.31  (expected 1)
+    pressure_proj_rel  finest 1.206e-02  orders  1.92  1.97  1.85  1.84  (expected 2)
+    verdict: some order differs by more than 0.2 on the last two meshes
   against N^(-1/2)
-    flux_rel           finest 2.094e-02  orders  1.07  1.02  1.05  1.04  (expected 1)
-    div_rel            finest 2.009e-02  orders  0.97  0.95  1.00  1.00  (expected 1)
-    pressure_rel       finest 2.038e-02  orders  1.49  1.30  1.17  1.06  (expected 1)
-    pressure_proj_rel  finest 3.400e-03  orders  1.74  1.76  1.95  1.98  (expected 2)
-    verdict: orders as expected
+    flux_rel           finest 2.139e-02  orders  1.15  0.99  1.08  1.06  (expected 1)
+    div_rel            finest 2.008e-02  orders  0.99  0.97  1.01  1.00  (expected 1)
+    pressure_rel       finest 2.343e-02  orders  1.80  1.58  1.68  1.41  (expected 1)
+    pressure_proj_rel  finest 1.206e-02  orders  1.84  1.65  1.95  1.98  (expected 2)
+    verdict: some order differs by more than 0.2 on the last two meshes
 
 voronoi k=1 iso: finest mesh 4096 cells, h_max 2.551e-02
   against h_max
@@ -56,17 +56,17 @@ voronoi k=1 iso: finest mesh 4096 cells, h_max 2.551e-02
 
 voronoi k=1 aniso: finest mesh 4096 cells, h_max 2.551e-02
   against h_max
-    flux_rel           finest 2.184e-04  orders  2.21  2.45  1.95  1.86  (expected 2)
-    div_rel            finest 2.068e-04  orders  2.11  2.45  1.93  1.88  (expected 2)
-    pressure_rel       finest 2.081e-04  orders  2.39  2.62  2.01  1.91  (expected 2)
-    pressure_proj_rel  finest 2.376e-05  orders  2.79  3.18  2.82  2.78  (expected 3)
+    flux_rel           finest 2.254e-04  orders  2.30  2.40  1.98  1.87  (expected 2)
+    div_rel            finest 2.069e-04  orders  2.10  2.45  1.92  1.87  (expected 2)
+    pressure_rel       finest 2.200e-04  orders  2.67  2.97  2.37  2.07  (expected 2)
+    pressure_proj_rel  finest 7.536e-05  orders  2.76  3.17  2.85  2.74  (expected 3)
     verdict: some order differs by more than 0.2 on the last two meshes
   against N^(-1/2)
-    flux_rel           finest 2.184e-04  orders  2.12  2.06  2.05  2.01  (expected 2)
-    div_rel            finest 2.068e-04  orders  2.02  2.05  2.02  2.03  (expected 2)
-    pressure_rel       finest 2.081e-04  orders  2.29  2.19  2.11  2.06  (expected 2)
-    pressure_proj_rel  finest 2.376e-05  orders  2.68  2.66  2.96  3.00  (expected 3)
-    verdict: orders as expected
+    flux_rel           finest 2.254e-04  orders  2.20  2.01  2.08  2.01  (expected 2)
+    div_rel            finest 2.069e-04  orders  2.02  2.05  2.02  2.02  (expected 2)
+    pressure_rel       finest 2.200e-04  orders  2.56  2.49  2.49  2.23  (expected 2)
+    pressure_proj_rel  finest 7.536e-05  orders  2.64  2.65  2.99  2.96  (expected 3)
+    verdict: some order differs by more than 0.2 on the last two meshes
 
 quads k=0 iso: finest mesh 4096 cells, h_max 3.150e-02
   against h_max
@@ -84,17 +84,17 @@ quads k=0 iso: finest mesh 4096 cells, h_max 3.150e-02
 
 quads k=0 aniso: finest mesh 4096 cells, h_max 3.150e-02
   against h_max
-    flux_rel           finest 2.184e-02  orders  1.04  1.03  1.02  1.05  (expected 1)
-    div_rel            finest 2.098e-02  orders  0.85  1.01  1.03  1.05  (expected 1)
-    pressure_rel       finest 2.102e-02  orders  1.34  1.12  1.06  1.06  (expected 1)
-    pressure_proj_rel  finest 1.352e-03  orders  2.16  2.00  2.01  2.09  (expected 2)
-    verdict: orders as expected
+    flux_rel           finest 2.223e-02  orders  1.08  1.07  1.04  1.05  (expected 1)
+    div_rel            finest 2.097e-02  orders  0.88  1.00  1.04  1.04  (expected 1)
+    pressure_rel       finest 2.159e-02  orders  1.88  1.63  1.34  1.17  (expected 1)
+    pressure_proj_rel  finest 5.127e-03  orders  2.03  2.00  2.01  2.09  (expected 2)
+    verdict: some order differs by more than 0.2 on the last two meshes
   against N^(-1/2)
-    flux_rel           finest 2.184e-02  orders  1.01  1.00  0.99  1.00  (expected 1)
-    div_rel            finest 2.098e-02  orders  0.83  0.98  0.99  1.00  (expected 1)
-    pressure_rel       finest 2.102e-02  orders  1.31  1.10  1.02  1.01  (expected 1)
-    pressure_proj_rel  finest 1.352e-03  orders  2.11  1.95  1.93  2.01  (expected 2)
-    verdict: orders as expected
+    flux_rel           finest 2.223e-02  orders  1.06  1.05  1.00  1.01  (expected 1)
+    div_rel            finest 2.097e-02  orders  0.86  0.98  1.00  1.00  (expected 1)
+    pressure_rel       finest 2.159e-02  orders  1.84  1.59  1.29  1.12  (expected 1)
+    pressure_proj_rel  finest 5.127e-03  orders  1.98  1.95  1.94  2.00  (expected 2)
+    verdict: some order differs by more than 0.2 on the last two meshes
 
 quads k=1 iso: finest mesh 4096 cells, h_max 3.150e-02
   against h_max
@@ -112,14 +112,14 @@ quads k=1 iso: finest mesh 4096 cells, h_max 3.150e-02
 
 quads k=1 aniso: finest mesh 4096 cells, h_max 3.150e-02
   against h_max
-    flux_rel           finest 2.760e-04  orders  1.88  2.01  2.08  2.09  (expected 2)
-    div_rel            finest 2.613e-04  orders  2.00  2.02  2.08  2.08  (expected 2)
-    pressure_rel       finest 2.615e-04  orders  2.07  2.07  2.09  2.08  (expected 2)
-    pressure_proj_rel  finest 1.063e-05  orders  2.47  2.92  3.05  3.15  (expected 3)
-    verdict: orders as expected
+    flux_rel           finest 2.890e-04  orders  1.79  1.98  2.08  2.09  (expected 2)
+    div_rel            finest 2.612e-04  orders  2.00  2.01  2.08  2.09  (expected 2)
+    pressure_rel       finest 2.636e-04  orders  2.27  2.31  2.20  2.12  (expected 2)
+    pressure_proj_rel  finest 3.441e-05  orders  2.47  2.91  3.08  3.12  (expected 3)
+    verdict: some order differs by more than 0.2 on the last two meshes
   against N^(-1/2)
-    flux_rel           finest 2.760e-04  orders  1.83  1.96  2.00  2.00  (expected 2)
-    div_rel            finest 2.613e-04  orders  1.95  1.97  2.00  2.00  (expected 2)
-    pressure_rel       finest 2.615e-04  orders  2.02  2.02  2.01  2.00  (expected 2)
-    pressure_proj_rel  finest 1.063e-05  orders  2.41  2.85  2.93  3.02  (expected 3)
+    flux_rel           finest 2.890e-04  orders  1.75  1.94  1.99  2.00  (expected 2)
+    div_rel            finest 2.612e-04  orders  1.95  1.96  2.00  2.00  (expected 2)
+    pressure_rel       finest 2.636e-04  orders  2.21  2.26  2.12  2.03  (expected 2)
+    pressure_proj_rel  finest 3.441e-05  orders  2.42  2.84  2.96  2.99  (expected 3)
     verdict: orders as expected

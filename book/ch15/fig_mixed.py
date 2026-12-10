@@ -4,7 +4,7 @@ Reads the output of ``run_mixed.py`` and writes
 
 - ``figs/mixed.pdf``: two panels.
   (a) Discrete solution on the Voronoi mesh with n = 16 (256 cells,
-  seed 1, 20 Lloyd iterations), k = 1, K = [[2, 0.3], [0.3, 1]],
+  seed 1, 20 Lloyd iterations), k = 1, anisotropic K of ``run_mixed.py``,
   p = sin(pi x) sin(pi y): the cell value of p_h at the centroid as a
   colour map, and the projected flux Pi^0_1 u_h at the centroids as
   arrows (computed here, not read from a file).
@@ -17,7 +17,10 @@ Reads the output of ``run_mixed.py`` and writes
   number of unknowns N (flux and pressure) and the relative errors on
   the finest mesh, with the rates between the last two meshes with
   respect to h_max (r_h) and to N^(-1/2) (r_N), from the unrounded
-  values.
+  values; the projection error ||p - Pi^0_k p||, obtained from the
+  L2-orthogonal split p - p_h = (p - Pi^0_k p) + (Pi^0_k p - p_h) on
+  each element, with its rates r_N and the share of the second part on
+  the finest mesh.
 """
 
 import csv
@@ -28,6 +31,7 @@ from _style import TEXTWIDTH_IN, plt
 from matplotlib.collections import PolyCollection
 from matplotlib.ticker import NullFormatter
 from meshmanager.generators import voronoi_mesh
+from run_mixed import anisotropic_tensor
 
 from vemkit.mixed import SinePressure, solve_mixed
 
@@ -38,7 +42,6 @@ FAMILIES = ("voronoi", "quads")
 TENSORS = ("iso", "aniso")
 DEGREES = (0, 1)
 ERRORS = ("flux_rel", "div_rel", "pressure_rel", "pressure_proj_rel")
-K_ANISO = np.array([[2.0, 0.3], [0.3, 1.0]])
 MARKERS = {0: "o", 1: "s"}
 COLORS = {"voronoi": "0.1", "quads": "0.6"}
 NAMES = {"voronoi": "Voronoi", "quads": "perturbed quads"}
@@ -82,13 +85,31 @@ def table() -> None:
                     row += (f"  {d[e][-1]:13.3e} {rate(d[e], d['h_max']):5.2f}"
                             f" {rate(d[e], n ** -0.5):5.2f}")
                 lines.append(row)
+    lines += ["", "Pressure error split element by element into orthogonal "
+              "parts: ||p - Pi p|| = (||p - p_h||^2 - ||Pi p - p_h||^2)^(1/2)"
+              " (absolute errors); its rates r_N between consecutive meshes, "
+              "and the share ||Pi p - p_h|| / ||p - p_h|| on the finest mesh.",
+              ""]
+    for family in FAMILIES:
+        for k in DEGREES:
+            for t in TENSORS:
+                d = load(f"conv_{family}_k{k}_{t}.csv")
+                n = d["n_flux"] + d["n_pressure"]
+                proj = np.sqrt(d["pressure_abs"] ** 2
+                               - d["pressure_proj_abs"] ** 2)
+                r = np.log(proj[1:] / proj[:-1]) / np.log(
+                    np.sqrt(n[:-1] / n[1:]))
+                share = d["pressure_proj_abs"][-1] / d["pressure_abs"][-1]
+                lines.append(f"{family:8s} {t:5s} {k:1d}  r_N "
+                             + " ".join(f"{x:5.2f}" for x in r)
+                             + f"  share {share:4.2f}")
     (OUT / "mixed_table.txt").write_text("\n".join(lines) + "\n")
 
 
 def field_panel(ax, fig) -> None:
     """Panel (a): pressure colour map and flux arrows."""
     mesh = voronoi_mesh(16 * 16, seed=1, lloyd=20)
-    sol = solve_mixed(mesh, 1, SinePressure(K_ANISO))
+    sol = solve_mixed(mesh, 1, SinePressure(anisotropic_tensor()))
     polys, pval, cen, flux = [], [], [], []
     for r, el in enumerate(sol.elements):
         polys.append(el.vertices)
@@ -101,7 +122,7 @@ def field_panel(ax, fig) -> None:
     ax.add_collection(pc)
     cen, flux = np.array(cen), np.array(flux)
     ax.quiver(cen[:, 0], cen[:, 1], flux[:, 0], flux[:, 1], color="white",
-              scale=40.0, width=0.004, headwidth=3.5)
+              scale=140.0, width=0.004, headwidth=3.5)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")

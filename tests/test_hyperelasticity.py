@@ -236,3 +236,126 @@ def test_energy_invariant_under_superposed_rotation(stab):
         f0 = el.deformation_gradient(u)
         assert np.allclose(el.deformation_gradient(rotate(u)), q @ f0,
                            atol=1e-12)
+
+
+# ------------------------------------------------- global solver (15b)
+import scipy.sparse.linalg as spla  # noqa: E402
+
+from vemkit.assembly import neumann_load  # noqa: E402
+from vemkit.dofs import GlobalDofs  # noqa: E402
+from vemkit.hyperelasticity import (  # noqa: E402
+    HyperelasticProblem,
+    _assemble,
+    _element_maps,
+    solve_hyperelastic,
+)
+from vemkit.solve import dirichlet_dofs  # noqa: E402
+
+GLOBAL_MESHES = {
+    "quads": lambda: quad_mesh(4, cmap=1, wx=0.1, wy=0.1),
+    "voronoi": lambda: voronoi_mesh(30, seed=3, lloyd=5),
+    "octagons": lambda: nonconvex_octo_mesh(2),
+}
+F0 = np.array([[1.15, 0.2], [-0.1, 0.9]])
+
+
+def _affine(x):
+    return np.asarray(x) @ (F0 - np.eye(2)).T
+
+
+@pytest.mark.parametrize("stab", ["initial", "shear", "trace"])
+@pytest.mark.parametrize("name", GLOBAL_MESHES)
+def test_global_patch_test_dirichlet(name, stab):
+    """Homogeneous deformation imposed on the whole boundary."""
+    mesh = GLOBAL_MESHES[name]()
+    pb = HyperelasticProblem(MAT, g_dirichlet=_affine)
+    sol = solve_hyperelastic(mesh, pb, stab=stab, n_steps=3)
+    assert np.allclose(sol.vertex_values(), _affine(mesh.coords),
+                       atol=1e-10)
+
+
+@pytest.mark.parametrize("name", GLOBAL_MESHES)
+def test_global_patch_test_traction(name):
+    """Clamped-affine side x = 0, nominal traction P(F0) n elsewhere."""
+    mesh = GLOBAL_MESHES[name]()
+    p0 = MAT.stress(F0)
+    pb = HyperelasticProblem(
+        MAT, g_dirichlet=_affine,
+        traction=lambda x, nor: np.tile(p0 @ np.asarray(nor), (len(x), 1)),
+        dirichlet=lambda m: m[:, 0] < 1e-12)
+    sol = solve_hyperelastic(mesh, pb, stab="shear", n_steps=4)
+    assert np.allclose(sol.vertex_values(), _affine(mesh.coords),
+                       atol=1e-9)
+
+
+def _cantilever(load):
+    """Unit square clamped at x = 0, vertical traction at x = 1."""
+    return HyperelasticProblem(
+        MAT,
+        traction=lambda x, nor: (np.tile([0.0, load], (len(x), 1))
+                                 if nor[0] > 0.99 else
+                                 np.zeros((len(x), 2))),
+        dirichlet=lambda m: m[:, 0] < 1e-12)
+
+
+@pytest.mark.parametrize("stab", ["initial", "shear", "trace"])
+def test_newton_converges_quadratically(stab):
+    mesh = voronoi_mesh(30, seed=3, lloyd=5)
+    sol = solve_hyperelastic(mesh, _cantilever(0.4), stab=stab, n_steps=2)
+    for step in sol.steps:
+        e = np.array(step["residuals"]) / step["reference"]
+        assert step["iterations"] <= 12
+        for a, b in zip(e[:-1], e[1:], strict=False):
+            if a < 1e-2 and b > 1e-13:
+                assert b <= 10.0 * a ** 2
+
+
+def _linear(mesh, load):
+    """Linear solution with the tangent at rest (stab = "shear")."""
+    pb = _cantilever(load)
+    els, maps = _element_maps(mesh, MAT, "shear")
+    nv = mesh.n_vertex()
+    n = 2 * nv
+    _, k = _assemble(els, maps, np.zeros(n), np.zeros(n), n)
+    gd = GlobalDofs(mesh, 1)
+    rhs = np.zeros(n)
+    nf = pb.neumann_faces(mesh)
+    for c in range(2):
+        rhs[c * nv:(c + 1) * nv] = neumann_load(
+            mesh, gd, nf, lambda x, nor, c=c: pb.traction(x, nor)[:, c])
+    nodes = dirichlet_dofs(gd, pb.dirichlet_faces(mesh))
+    free = np.setdiff1d(np.arange(n), np.concatenate([nodes, nodes + nv]))
+    u = np.zeros(n)
+    u[free] = spla.spsolve(k[free][:, free].tocsc(), rhs[free])
+    return u
+
+
+def test_small_load_agrees_with_linear_problem():
+    """u(t) - u_lin(t) = O(t^2); the tangent at rest is the k = 1 split
+    form of Chapter 20 plus the stabilization (book Section 21.3)."""
+    mesh = voronoi_mesh(30, seed=3, lloyd=5)
+    errs = []
+    for load in (1e-2, 5e-3):
+        sol = solve_hyperelastic(mesh, _cantilever(load), stab="shear",
+                                 n_steps=1)
+        errs.append(np.linalg.norm(sol.u - _linear(mesh, load)))
+    assert 3.5 < errs[0] / errs[1] < 4.5
+
+
+@pytest.mark.parametrize("stab", ["initial", "shear"])
+def test_solution_independent_of_load_steps(stab):
+    """Hyperelastic, fixed scaling: path independent."""
+    mesh = voronoi_mesh(30, seed=3, lloyd=5)
+    a = solve_hyperelastic(mesh, _cantilever(0.4), stab=stab, n_steps=1)
+    b = solve_hyperelastic(mesh, _cantilever(0.4), stab=stab, n_steps=5)
+    assert np.allclose(a.u, b.u, atol=1e-9)
+    assert len(b.newton_iterations) == 5
+
+
+def test_solver_errors():
+    mesh = quad_mesh(3)
+    with pytest.raises(ValueError):
+        solve_hyperelastic(mesh, HyperelasticProblem(
+            MAT, dirichlet=lambda m: np.zeros(len(m), dtype=bool)))
+    with pytest.raises(RuntimeError):
+        solve_hyperelastic(mesh, _cantilever(5.0), n_steps=1, max_iter=1)

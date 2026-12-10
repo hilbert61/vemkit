@@ -27,11 +27,20 @@ where
 
 from __future__ import annotations
 
+import logging
+from dataclasses import dataclass, field
 from functools import cached_property
 
 import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
+from vemkit.assembly import neumann_load
+from vemkit.dofs import GlobalDofs
 from vemkit.local2d import LocalElement
+from vemkit.solve import dirichlet_dofs
+
+log = logging.getLogger(__name__)
 
 STABILIZATIONS = ("initial", "shear", "trace", "none")
 
@@ -93,10 +102,14 @@ class NeoHookean:
 
     def vol_d1(self, J: float) -> float:  # noqa: N803
         """``U'(J) = lam ln J / J``."""
+        if J <= 0.0:
+            raise ValueError(f"J = {J} <= 0")
         return self.lam * np.log(J) / J
 
     def vol_d2(self, J: float) -> float:  # noqa: N803
         """``U''(J) = lam (1 - ln J) / J^2``."""
+        if J <= 0.0:
+            raise ValueError(f"J = {J} <= 0")
         return self.lam * (1.0 - np.log(J)) / J ** 2
 
     # pointwise law -----------------------------------------------------
@@ -283,6 +296,260 @@ class HyperelasticLocalElement:
         k += self.area * (m.vol_d2(J) * np.outer(g, g)
                           + m.vol_d1(J) * self._area_hessian)
         return k + self.alpha(u_frozen) * self.S
+
+
+# ----------------------------------------------------------------------
+# global problem and solver (Step 15b)
+# ----------------------------------------------------------------------
+class HyperelasticProblem:
+    """Plane-strain hyperelastic problem with dead loads.
+
+    Parameters
+    ----------
+    material : NeoHookean
+    g_dirichlet : callable, optional
+        ``g_dirichlet(points) -> (m, 2)`` displacement on the Dirichlet
+        faces (default: zero).
+    traction : callable, optional
+        ``traction(points, normal) -> (m, 2)``: nominal (first
+        Piola-Kirchhoff) traction on the other boundary faces, per unit
+        reference length (default: zero).
+    dirichlet : callable, optional
+        ``dirichlet(midpoints) -> bool array`` selects the Dirichlet
+        boundary faces (default: the whole boundary).
+
+    At load factor ``t`` the Dirichlet data and the tractions are
+    multiplied by ``t``.
+    """
+
+    def __init__(self, material: NeoHookean, g_dirichlet=None,
+                 traction=None, dirichlet=None) -> None:
+        self.material = material
+        self._g = g_dirichlet
+        self._t = traction
+        self.dirichlet = dirichlet
+
+    def g_dirichlet(self, x) -> np.ndarray:
+        """Return the Dirichlet displacement at full load."""
+        x = np.asarray(x, dtype=float)
+        if self._g is None:
+            return np.zeros((len(x), 2))
+        return np.asarray(self._g(x), dtype=float)
+
+    def traction(self, x, normal) -> np.ndarray:
+        """Return the nominal traction at full load."""
+        x = np.asarray(x, dtype=float)
+        if self._t is None:
+            return np.zeros((len(x), 2))
+        return np.asarray(self._t(x, normal), dtype=float)
+
+    def dirichlet_faces(self, mesh) -> np.ndarray:
+        """Return the boundary faces with Dirichlet conditions."""
+        bf = np.asarray(mesh.bnd_face_list, dtype=np.int64)
+        if self.dirichlet is None:
+            return bf
+        mid = mesh.face_mid_array[bf]
+        return bf[np.asarray(self.dirichlet(mid), dtype=bool)]
+
+    def neumann_faces(self, mesh) -> np.ndarray:
+        """Return the boundary faces with traction conditions."""
+        bf = np.asarray(mesh.bnd_face_list, dtype=np.int64)
+        return np.setdiff1d(bf, self.dirichlet_faces(mesh))
+
+
+@dataclass
+class HyperelasticSolution:
+    """Result of ``solve_hyperelastic``.
+
+    Attributes
+    ----------
+    mesh : meshmanager.Mesh2D
+    u : ndarray, shape (2 n_vertex,)
+        Vertex displacements, ordered by component (``u[c * nv + v]``).
+    stab : str
+    steps : list of dict
+        One entry per load step: ``t`` (load factor), ``iterations``
+        (Newton iterations), ``residuals`` (Euclidean norms of the
+        reduced residual, first entry before the first iteration),
+        ``reference`` (the norm used by the stopping test), ``halvings``
+        (step halvings taken to keep every element valid).
+    info : dict
+        ``n_dofs``, ``n_unknowns``, ``tol``.
+    """
+
+    mesh: object
+    u: np.ndarray
+    stab: str
+    steps: list = field(default_factory=list)
+    info: dict = field(default_factory=dict)
+
+    @property
+    def n_vertex(self) -> int:
+        """Number of vertices."""
+        return self.u.size // 2
+
+    def vertex_values(self) -> np.ndarray:
+        """Return the displacements as an ``(n_vertex, 2)`` array."""
+        return self.u.reshape(2, -1).T
+
+    @property
+    def newton_iterations(self) -> list:
+        """Newton iterations per load step."""
+        return [s["iterations"] for s in self.steps]
+
+
+def _element_maps(mesh, material, stab):
+    nv = mesh.n_vertex()
+    els, maps = [], []
+    for r in range(mesh.n_region()):
+        el = HyperelasticLocalElement(mesh, r, material, stab)
+        v = np.asarray(mesh.get_regn_vrtx(r), dtype=np.int64)
+        els.append(el)
+        maps.append(np.concatenate([v, v + nv]))
+    return els, maps
+
+
+def _assemble(els, maps, u, u_frozen, n, tangent=True):
+    rows, cols, vals = [], [], []
+    res = np.zeros(n)
+    for el, g in zip(els, maps, strict=True):
+        ue, uf = u[g], u_frozen[g]
+        np.add.at(res, g, el.residual(ue, uf))
+        if tangent:
+            ke = el.tangent(ue, uf)
+            rows.append(np.repeat(g, len(g)))
+            cols.append(np.tile(g, len(g)))
+            vals.append(ke.ravel())
+    if not tangent:
+        return res, None
+    k = sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows),
+                                              np.concatenate(cols))),
+                      shape=(n, n)).tocsr()
+    k.sum_duplicates()
+    return res, k
+
+
+def solve_hyperelastic(mesh, problem: HyperelasticProblem, *,
+                       stab: str = "shear", n_steps: int = 10,
+                       tol: float = 1e-10, max_iter: int = 25,
+                       max_halvings: int = 10) -> HyperelasticSolution:
+    """Solve a plane-strain hyperelastic problem (k = 1).
+
+    The load factor goes from ``1/n_steps`` to 1 in equal increments.
+    At each step the Dirichlet values are imposed and Newton's method is
+    run on the free unknowns, starting from the previous solution. The
+    stopping test is ``||R|| <= tol * max(||R_0||, ||F_t||)``, with
+    ``R_0`` the linearized residual at the start of the step (including
+    the increment of the Dirichlet values) and ``F_t`` the external load
+    at that step. The first iteration of each step carries the
+    increment of the Dirichlet values. The scaling of the stabilization
+    ``"trace"`` is frozen at the solution of the previous step (the
+    reference configuration for the first step). A Newton update that
+    would invert an element (``det F_E <= 0`` or ``J_E <= 0``) is halved
+    up to ``max_halvings`` times.
+
+    Parameters
+    ----------
+    mesh : meshmanager.Mesh2D
+    problem : HyperelasticProblem
+        At least one Dirichlet face is required.
+    stab : {"initial", "shear", "trace", "none"}
+    n_steps, tol, max_iter, max_halvings
+        Load steps and Newton controls.
+
+    Returns
+    -------
+    HyperelasticSolution
+
+    Raises
+    ------
+    RuntimeError
+        If Newton's method does not converge within ``max_iter``
+        iterations, or an update cannot be halved into a valid state.
+    """
+    mat = problem.material
+    els, maps = _element_maps(mesh, mat, stab)
+    nv = mesh.n_vertex()
+    n = 2 * nv
+    gdofs = GlobalDofs(mesh, 1)
+    d_faces = problem.dirichlet_faces(mesh)
+    if len(d_faces) == 0:
+        raise ValueError("pure traction problems are not supported; "
+                         "select at least one Dirichlet face")
+    nodes = dirichlet_dofs(gdofs, d_faces)
+    g_full = problem.g_dirichlet(mesh.coords[nodes])
+    fixed = np.concatenate([nodes, nodes + nv])
+    free = np.setdiff1d(np.arange(n), fixed)
+    f_full = np.zeros(n)
+    n_faces = problem.neumann_faces(mesh)
+    if len(n_faces):
+        for c in range(2):
+            f_full[c * nv:(c + 1) * nv] = neumann_load(
+                mesh, gdofs, n_faces,
+                lambda x, nor, c=c: problem.traction(x, nor)[:, c])
+    u = np.zeros(n)
+    sol = HyperelasticSolution(mesh, u, stab,
+                               info=dict(n_dofs=n, n_unknowns=len(free),
+                                         tol=tol))
+    for s in range(1, n_steps + 1):
+        t = s / n_steps
+        u_frozen = u.copy()
+        f_t = t * f_full
+        ref_load = float(np.linalg.norm(f_t[free]))
+        # predictor: one Newton step that also carries the increment of
+        # the Dirichlet values
+        du_d = t * np.concatenate([g_full[:, 0], g_full[:, 1]]) - u[fixed]
+        res, k = _assemble(els, maps, u, u_frozen, n)
+        r = res[free] - f_t[free]
+        kfd = k[free][:, fixed] @ du_d
+        history = [float(np.linalg.norm(r + kfd))]
+        reference = max(history[0], ref_load)
+        halvings = 0
+        it = 0
+        if history[0] > tol * reference:
+            du = spla.spsolve(k[free][:, free].tocsc(), -(r + kfd))
+            trial = u.copy()
+            trial[fixed] += du_d
+            trial[free] += du
+            try:
+                res, k = _assemble(els, maps, trial, u_frozen, n)
+            except ValueError as exc:
+                raise RuntimeError(
+                    f"inverted elements at load step {s} (t = {t}); "
+                    "increase n_steps") from exc
+            u = trial
+            r = res[free] - f_t[free]
+            history.append(float(np.linalg.norm(r)))
+            it = 1
+        while history[-1] > tol * reference:
+            if it == max_iter:
+                raise RuntimeError(
+                    f"Newton did not converge at load step {s} "
+                    f"(t = {t}): residual {history[-1]:.3e}")
+            du = spla.spsolve(k[free][:, free].tocsc(), -r)
+            step = 1.0
+            for _ in range(max_halvings + 1):
+                trial = u.copy()
+                trial[free] += step * du
+                try:
+                    res, k = _assemble(els, maps, trial, u_frozen, n)
+                    break
+                except ValueError:
+                    step *= 0.5
+                    halvings += 1
+            else:
+                raise RuntimeError(
+                    f"inverted elements at load step {s} (t = {t}); "
+                    "increase n_steps")
+            u = trial
+            r = res[free] - f_t[free]
+            history.append(float(np.linalg.norm(r)))
+            it += 1
+        log.info("step %d: t = %.3f, %d Newton iterations", s, t, it)
+        sol.steps.append(dict(t=t, iterations=it, residuals=history,
+                              reference=reference, halvings=halvings))
+    sol.u = u
+    return sol
 
 
 def _shoelace(x) -> float:

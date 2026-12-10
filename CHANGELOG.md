@@ -3,6 +3,23 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.19] - 2026-12-10
+
+Global solver for plane-strain hyperelasticity (Step 15b).
+
+### Added
+- `vemkit.hyperelasticity`: `HyperelasticProblem` (material, Dirichlet
+  displacement, nominal dead tractions, Dirichlet faces);
+  `solve_hyperelastic` (k = 1; load stepping, Newton's method with the
+  Dirichlet increment in the first iteration of each step, frozen
+  "trace" scaling, halving of updates that invert an element);
+  `HyperelasticSolution` (vertex values, Newton record per step).
+- 19 new tests (patch tests, quadratic convergence, small-load
+  agreement with the linear problem, path independence, errors).
+
+### Changed
+- `NeoHookean.vol_d1` and `vol_d2` reject `J <= 0`.
+
 ## [0.0.18] - 2026-12-10
 
 Lowest-order local element for plane-strain hyperelasticity (Step 15a,

@@ -45,6 +45,38 @@ Classes
   - ``tangent(u, u_frozen=None)``: Hessian of the energy at fixed
     ``alpha`` (symmetric).
 
+- ``HyperelasticProblem(material, g_dirichlet=None, traction=None,
+  dirichlet=None)``
+
+  - ``g_dirichlet(points) -> (m, 2)``: displacement at full load
+    (default zero); ``traction(points, normal) -> (m, 2)``: nominal
+    traction per unit reference length (default zero); ``dirichlet(
+    midpoints) -> bool``: Dirichlet faces (default: whole boundary).
+  - Methods ``g_dirichlet``, ``traction``, ``dirichlet_faces(mesh)``,
+    ``neumann_faces(mesh)``.
+
+- ``HyperelasticSolution``: ``mesh``, ``u`` (``u[c * nv + v]``),
+  ``stab``, ``steps`` (per step: ``t``, ``iterations``, ``residuals``,
+  ``reference``, ``halvings``), ``info`` (``n_dofs``, ``n_unknowns``,
+  ``tol``); ``vertex_values()`` (``nv x 2``); ``newton_iterations``.
+
+Functions
+---------
+
+- ``solve_hyperelastic(mesh, problem, *, stab="shear", n_steps=10,
+  tol=1e-10, max_iter=25, max_halvings=10)``
+
+  - Load factor ``t = s / n_steps``, ``s = 1, ..., n_steps``; Dirichlet
+    values and tractions scaled by ``t``.
+  - First iteration of each step: linearized step with the Dirichlet
+    increment.
+  - Stop when ``||R_free|| <= tol * max(||R_0||, ||F_t||)``.
+  - ``"trace"`` scaling frozen at the previous step.
+  - Updates that invert an element are halved (``max_halvings``).
+  - Raises ``ValueError`` without Dirichlet faces; ``RuntimeError`` if
+    Newton does not converge in ``max_iter`` iterations or a state
+    cannot be made valid.
+
 Constant
 --------
 
@@ -66,3 +98,8 @@ Tests (``tests/test_hyperelasticity.py``)
 - Scalings at rest: ``2 mu + lam``, ``mu``, ``(6 mu + 2 lam)/4``, 0.
 - Energy invariant under ``u* = Q u + (Q - I) X + c`` (book,
   Remark 21.4).
+- Global: patch tests with Dirichlet data on the whole boundary and
+  with nominal tractions; quadratic convergence of Newton's method
+  (cantilever, three scalings); small-load agreement with the linear
+  problem at rest (error ratio about 4 when the load is halved); path
+  independence for fixed scalings; error handling.

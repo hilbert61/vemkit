@@ -18,6 +18,7 @@ This part is the manual for users and developers.
    estimators
    elasticity
    hyperelasticity
+   stokes
 
 .. automodule:: vemkit
    :members:

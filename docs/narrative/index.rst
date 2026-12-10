@@ -19,3 +19,4 @@ implemented in the package. It grows with the code.
    estimators
    elasticity
    hyperelasticity
+   stokes

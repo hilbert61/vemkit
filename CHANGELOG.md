@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.21] - 2026-12-10
+
+Local elements for the Stokes problem in 2D (Step 16a, book Chapter 22).
+
+### Added
+- `vemkit.stokes.DivFreeLocalElement`: the divergence-free element of
+  Beirao da Veiga, Lovadina and Vacca (2017), `k >= 2`; unknowns
+  ordered as nodal values of `u_x`, of `u_y`, moments against
+  `G_{k-2}^perp` (L2-orthogonal complement of the gradients, built per
+  element) and divergence moments; exact divergence, moments against
+  `[P_{k-2}]^2`, energy projection, dofi stabilization, load with
+  `Pi^0_{k-2}`, divergence matrix, interpolation.
+- `vemkit.stokes.ComponentwiseStokesElement`: componentwise scalar
+  space with the divergence projected onto `P_{k-1}`; consistency with
+  `Pi^0_{k-1}` of the gradient (default) or with `Pi^nabla`.
+- `divfree_dimension`; 48 tests in `tests/test_stokes.py`; documentation
+  pages `docs/narrative/stokes.rst` and `docs/reference/stokes.rst`.
+
 ## [0.0.20] - 2026-12-10
 
 Book scripts for Chapter 21, Section 21.4 (Step 15c), and a second

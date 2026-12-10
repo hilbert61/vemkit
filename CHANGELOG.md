@@ -3,6 +3,28 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.35] - 2026-12-10
+
+Book script for Chapter 15 (Step 22b).
+
+### Added
+- `book/ch15/run_mixed.py`: convergence of the mixed method,
+  p = sin(pi x) sin(pi y) on the unit square, K = I and
+  K = [[2, 0.3], [0.3, 1]], k = 0, 1, Voronoi and perturbed
+  quadrilateral meshes (n = 4-64); patch test with a pressure of
+  degree k + 1 on each family; orders against h_max and against
+  N^{-1/2}. Output: `output/conv_<family>_k<k>_<K>.csv` and
+  `output/mixed_summary.txt`.
+- `book/README.md`: entry for the new script.
+
+### Fixed
+- `vemkit.mixed.compute_mixed_errors`: the fields of
+  `MixedErrorRecord` are Python floats (NumPy scalars were written as
+  `np.float64(...)` by `write_mixed_csv`); test added.
+
+### Changed
+- `tests/test_import.py`: expected version 0.0.35.
+
 ## [0.0.34] - 2026-12-10
 
 Mixed virtual elements for the Darcy problem, Chapter 15 (Step 22a).

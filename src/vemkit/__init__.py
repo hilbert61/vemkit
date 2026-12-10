@@ -3,6 +3,6 @@
 The package is in early development; see the README for its status.
 """
 
-__version__ = "0.0.34"
+__version__ = "0.0.35"
 
 __all__ = ["__version__"]

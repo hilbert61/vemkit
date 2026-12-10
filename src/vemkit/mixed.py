@@ -694,14 +694,14 @@ def compute_mixed_errors(sol: MixedSolution, problem: MixedProblem,
         sq["p"] += w @ (p - ph) ** 2
         sq["pn"] += w @ p ** 2
         sq["pp"] += w @ (pproj - ph) ** 2
-    rt = {key: np.sqrt(v) for key, v in sq.items()}
+    rt = {key: float(np.sqrt(v)) for key, v in sq.items()}
 
     def rel(a, b):
         return a / b if b > 0 else a
 
     return MixedErrorRecord(
         problem.name, k, sol.mesh.n_region(), len(sol.flux),
-        len(sol.pressure), float(sol.mesh.h_max()), sol.residual,
+        len(sol.pressure), float(sol.mesh.h_max()), float(sol.residual),
         rt["u"], rel(rt["u"], rt["un"]), rt["d"], rel(rt["d"], rt["dn"]),
         rt["p"], rel(rt["p"], rt["pn"]), rt["pp"], rel(rt["pp"], rt["pn"]))
 

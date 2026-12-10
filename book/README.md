@@ -129,6 +129,14 @@ refinement`).
 
 Run from the folder (`cd book/ch14; python run_adaptive.py`).
 
+## Chapter 15
+
+| Script | Produces |
+|---|---|
+| `run_mixed.py convergence` | convergence of the mixed method (Sections 15.2-15.3), p = sin(pi x) sin(pi y), K = I and K = [[2, 0.3], [0.3, 1]], k = 0, 1, Voronoi and perturbed quadrilateral meshes of Section 5.7 with n = 4-64, patch test, `output/conv_<family>_k<k>_<K>.csv` and `output/mixed_summary.txt` (about 3 minutes) |
+
+Run the script from `book/ch15`.
+
 ## Chapter 20
 
 | Script | Produces |

@@ -25,6 +25,7 @@ This part is the manual for users and developers.
    mixed
    serendipity
    c1
+   curved
 
 .. automodule:: vemkit
    :members:

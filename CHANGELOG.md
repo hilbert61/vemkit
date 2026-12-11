@@ -3,6 +3,31 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.42] - 2026-12-11
+
+Curved edges with mapped polynomial traces (Step 26a, book Chapter 19).
+
+### Added
+- `vemkit.curved`: edge maps `SegmentArc` and `CircleArc`, polar disc
+  meshes `disc_mesh` (`DiscMesh` with the circular boundary edges),
+  quadrature `fan_rule` on regions with curved edges, `CurvedElement`
+  (traces polynomial in the parameter, nodes at the images of the
+  Gauss-Lobatto nodes, energy projection by Green's formula with the
+  exact Gram matrix, enhanced L2 projection, dofi stiffness, load),
+  `solve_disc` (methods `curved` on the disc and `straight` on the
+  polygon with the data transferred by radial projection),
+  `DiscExact`, `CurvedSolution`, `compute_curved_errors`,
+  `write_curved_csv`.
+- `tests/test_curved.py` (23 tests): mesh and arcs, area and perimeter
+  of the disc, exactness of the fan rule, integrals on a half disc,
+  equality with `LocalElement` for straight arcs, constants, symmetry
+  and kernel, polynomials not reproduced on curved elements, exact
+  solution, convergence, saturation of the straight method, CSV.
+- `docs/narrative/curved.rst`, `docs/reference/curved.rst`.
+
+### Changed
+- `tests/test_import.py` (expected version 0.0.42).
+
 ## [0.0.41] - 2026-12-11
 
 Runs and figure for Chapter 18, Section 18.4 (Step 25b).

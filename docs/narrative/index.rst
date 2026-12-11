@@ -24,3 +24,4 @@ implemented in the package. It grows with the code.
    parabolic
    loads
    mixed
+   serendipity

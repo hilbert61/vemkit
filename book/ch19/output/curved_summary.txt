@@ -1,0 +1,33 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.42, meshmanager 0.0.16, 2026-12-11 16:41
+
+Fixed mesh n = 4 (49 cells): relative errors and ratio straight/curved
+
+ k      N   H1 curved  H1 straight    ratio   L2 curved  L2 straight    ratio
+ 1     64   2.414e-01    2.371e-01     0.98   6.147e-02    8.919e-02     1.45
+ 2    225   2.113e-02    4.439e-02     2.10   2.454e-03    5.608e-02    22.86
+ 3    435   1.136e-03    4.554e-02    40.08   1.066e-04    5.521e-02   518.14
+ 4    694   4.404e-05    5.516e-02  1252.48   3.443e-06    5.540e-02 16092.02
+ 5   1002   1.345e-06    5.835e-02 43372.27   9.184e-08    5.550e-02 604341.04
+ 6   1359   3.590e-08    5.840e-02 1626884.95   2.255e-09    5.550e-02 24609119.77
+
+Decrease of the curved errors from k to k + 1 (factor)
+  k = 1 -> 2: H1   11.43  L2   25.05
+  k = 2 -> 3: H1   18.60  L2   23.03
+  k = 3 -> 4: H1   25.80  L2   30.95
+  k = 4 -> 5: H1   32.74  L2   37.49
+  k = 5 -> 6: H1   37.48  L2   40.73
+Area of the polygon (straight): 3.061467; of the disc (curved): 3.141592653589793
+
+Refinement n = 2, 4, 8, 16: rates between consecutive meshes against h_max (r_h) and N^(-1/2) (r_N)
+k=2 curved: finest 961 cells, N 3969
+    h1_rel  8.554e-02 2.113e-02 5.208e-03 1.294e-03  r_h  2.02  2.02  2.01  r_N  1.83  1.93  1.96
+    l2_rel  2.182e-02 2.454e-03 2.906e-04 3.566e-05  r_h  3.15  3.08  3.03  r_N  2.87  2.94  2.96
+k=2 straight: finest 961 cells, N 3969
+    h1_rel  1.591e-01 4.439e-02 1.330e-02 4.230e-03  r_h  1.84  1.74  1.65  r_N  1.68  1.66  1.62
+    l2_rel  2.131e-01 5.608e-02 1.400e-02 3.471e-03  r_h  1.93  2.00  2.01  r_N  1.75  1.91  1.97
+k=3 curved: finest 961 cells, N 7875
+    h1_rel  9.609e-03 1.136e-03 1.379e-04 1.706e-05  r_h  3.08  3.04  3.02  r_N  2.73  2.87  2.93
+    l2_rel  1.956e-03 1.066e-04 6.060e-06 3.669e-07  r_h  4.20  4.14  4.05  r_N  3.72  3.90  3.93
+k=3 straight: finest 961 cells, N 7875
+    h1_rel  1.458e-01 4.554e-02 1.513e-02 5.185e-03  r_h  1.68  1.59  1.55  r_N  1.49  1.50  1.50
+    l2_rel  2.063e-01 5.521e-02 1.389e-02 3.457e-03  r_h  1.90  1.99  2.01  r_N  1.68  1.88  1.95

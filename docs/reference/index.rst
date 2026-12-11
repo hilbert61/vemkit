@@ -24,6 +24,7 @@ This part is the manual for users and developers.
    loads
    mixed
    serendipity
+   c1
 
 .. automodule:: vemkit
    :members:

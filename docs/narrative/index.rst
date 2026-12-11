@@ -25,3 +25,4 @@ implemented in the package. It grows with the code.
    loads
    mixed
    serendipity
+   c1

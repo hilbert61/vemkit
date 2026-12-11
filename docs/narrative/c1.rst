@@ -1,0 +1,127 @@
+C\ :sup:`1` virtual elements for plates
+=======================================
+
+The module ``vemkit.c1`` solves the clamped plate problem
+:math:`\Delta^2 u = f` with the conforming :math:`C^1` virtual elements
+of Section 18.2 of the book. The deflection and its gradient are
+prescribed on the boundary. They vanish for the test problem of the
+book, and they are taken from a polynomial for the patch test. The
+module covers the element of minimal degree and the family of degree
+:math:`r\geq 3`, both in their enhanced form, and it computes the
+errors of the Hessian projection of the discrete solution.
+
+The spaces and their degrees of freedom
+---------------------------------------
+
+The functions of the family have a trace of degree :math:`r` and a
+normal derivative of degree :math:`r-1` on each edge, and a
+bilaplacian of degree :math:`r-4` inside the element, or :math:`r-2`
+in the enhanced space. The degrees of freedom are the value and the
+scaled gradient :math:`h_V\nabla v(V)` at each vertex, the moments of
+the trace against the polynomials of degree :math:`r-4` and the
+moments of the normal derivative against those of degree :math:`r-3`
+on each edge, and the moments against the scaled monomials of degree
+:math:`r-4` in the element. The element of minimal degree keeps only
+the vertex values and the scaled gradients. Its traces are cubic, its
+normal derivatives are linear, and its moments against the quadratic
+polynomials are those of the Hessian projection. The length
+:math:`h_V` is the average diameter of the elements that share the
+vertex, as suggested in the book. It is computed once for the whole
+mesh, so that the elements that share a vertex scale its gradient in
+the same way.
+
+The edge moments are defined with the global orientation of the edge:
+the tangent :math:`\tau` runs from its first to its second vertex, the
+normal is :math:`\nu=(\tau_y,-\tau_x)`, and the moments use the powers
+of a parameter :math:`\xi` that runs from :math:`-1` to :math:`1`. The
+two elements that share an edge therefore see the same functionals,
+and the assembly needs no sign. The moments of the normal derivative in
+the book use the outward normal of the element, which differs from
+:math:`\nu` by a sign that depends on the element and on the edge. The
+two choices give the same global space.
+
+The local projections
+---------------------
+
+On each edge, the trace is the polynomial determined by the values and
+the tangential derivatives at the two endpoints and by the moments of
+the trace. The normal derivative is the polynomial determined by its
+values at the endpoints, which come from the gradients, and by its
+moments. The module computes the two reconstructions as linear maps of
+the local degrees of freedom.
+
+The Hessian projection is defined by the energy product
+:math:`\int_P\nabla^2 v:\nabla^2 q` against the polynomials of degree
+:math:`m`, with :math:`m=2` for the element of minimal degree and
+:math:`m=r` for the family. Two integrations by parts give the product
+as the integral of :math:`v\,\Delta^2 q` over the element plus the
+integrals over the edges of :math:`\nabla v\cdot(\nabla^2 q\,n)` and of
+:math:`-v\,\partial_n\Delta q`. The first term uses the moments in the
+element. On each edge, the gradient of :math:`v` is the sum of the
+normal derivative times :math:`\nu` and of the derivative of the trace
+times :math:`\tau`. Integrating this expression directly avoids the
+integration by parts along the edge, and with it the corner terms of
+the book's formula, which gives the same result. The component of the
+projection in the affine functions is fixed by the averages of the
+values and of the gradients at the vertices.
+
+The :math:`L^2` projection used by the load term has degree
+:math:`\ell=r-2` for the family and :math:`\ell=2` for the element of
+minimal degree. The moments of degree up to :math:`r-4` are degrees of
+freedom, and the others are those of the Hessian projection, as the
+enhancement prescribes. For the element of minimal degree, the
+:math:`L^2` projection coincides with the Hessian projection.
+
+The local forms and the stabilization
+-------------------------------------
+
+The local stiffness matrix is the sum of the energy product of the
+Hessian projections and of a stabilization that vanishes on the
+reproduced polynomials. The default is the dofi stabilization of the
+book, the Euclidean product of the degrees of freedom of
+:math:`(I-\Pi)v` multiplied by :math:`h_P^{-2}`. The option
+``stab="diagonal"`` replaces the identity by the diagonal matrix whose
+entries are the diagonal entries of the consistency matrix, bounded
+below by :math:`h_P^{-2}`. This is the recipe that the module
+``vemkit.stabilization`` offers for the second-order problems.
+
+The two choices give the same convergence orders, but not the same
+errors. On the unit square, with the exact solution
+:math:`\sin^2(\pi x)\sin^2(\pi y)` and :math:`r=4`, the dofi
+stabilization gives errors in the :math:`H^1` seminorm and in the
+:math:`L^2` norm that are about thirty times larger than those of
+the interpolant on the mesh of :math:`32\times 32` squares. These errors
+also change strongly with the factor of the stabilization. With the
+diagonal stabilization they are of the same size as those of the
+interpolant. This behaviour is
+recorded here because the runs for the book compare the two choices.
+
+Global problem and errors
+-------------------------
+
+The global numbering places the three unknowns of each vertex first,
+then the moments of each edge, then the moments of each element. The
+boundary unknowns are all the unknowns of the boundary vertices and
+edges. Their values are the degrees of freedom of the exact solution,
+computed by the function ``interpolate``. The reduced system is solved
+by a sparse direct method. The errors are measured on the Hessian
+projection of the discrete solution, element by element, in the broken
+:math:`H^2` and :math:`H^1` seminorms and in the :math:`L^2` norm, and
+the largest error at the vertices is reported as well.
+
+The tests check the dimensions of the local spaces, the exactness of
+the edge reconstructions, the reproduction of the polynomials by the
+projections, the exactness of the local forms on the polynomials, and
+the patch test on triangles, squares, distorted quadrilaterals,
+Voronoi cells and elements with hanging nodes, with both
+stabilizations. Because the vertex gradients and the edge moments are
+shared between elements, the patch test also detects an error in the
+orientation of the edges.
+
+Scope
+-----
+
+The module does not include the spaces of arbitrary regularity and the
+polyharmonic spaces of Section 18.3, the nonconforming elements of
+Section 18.5, simply supported plates, or the three-dimensional
+spaces.

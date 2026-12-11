@@ -3,6 +3,29 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.40] - 2026-12-11
+
+C^1 virtual elements for the clamped plate (Step 25a, book Chapter 18).
+
+### Added
+- `vemkit.c1`: `C1Element` (element of minimal degree r = 2 and family
+  r >= 3, enhanced; edge reconstruction of the trace and of the normal
+  derivative, Hessian projection by Green's formula with the kernel
+  fixed by vertex averages, L2 projection of the load, dofi
+  stabilization h^-2 and the option `stab="diagonal"`), `C1Dofs`
+  (vertices, edges in their global orientation, cells), `interpolate`,
+  `solve_plate`, `C1Solution`, `PlateProblem`, `SineSquared`,
+  `PolynomialPlate`, `compute_c1_errors`, `write_c1_csv`,
+  `vertex_lengths`.
+- `tests/test_c1.py` (82 tests): dimensions, numbering, edge
+  reconstruction, polynomial reproduction, local forms with both
+  stabilizations, exact solutions, patch tests r = 2, 3, 4 on five mesh
+  families, interpolation orders, convergence on squares, CSV.
+- `docs/narrative/c1.rst`, `docs/reference/c1.rst`.
+
+### Changed
+- `tests/test_import.py` (expected version 0.0.40).
+
 ## [0.0.39] - 2026-12-11
 
 Runs for Chapter 17, Section 17.7 (Step 24b).

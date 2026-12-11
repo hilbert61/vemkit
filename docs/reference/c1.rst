@@ -1,0 +1,126 @@
+C\ :sup:`1` virtual elements for plates
+=======================================
+
+Module ``vemkit.c1`` (book, Chapter 18, Sections 18.2 and 18.4).
+
+Problem
+-------
+
+- ``Delta^2 u = f`` on a polygon; ``u`` and ``grad u`` prescribed on
+  the boundary (clamped).
+- ``r = 2``: element of minimal degree (enhanced), reproduces ``P_2``.
+- ``r >= 3``: family, enhanced form, reproduces ``P_r``.
+
+Local degrees of freedom (in this order)
+----------------------------------------
+
+- (C1) per vertex (local order): ``v(V)``, ``h_V dv/dx(V)``,
+  ``h_V dv/dy(V)``.
+- Per edge (local order), global orientation (``tau`` from the first to
+  the second vertex of the edge, ``nu = (tau_y, -tau_x)``,
+  ``xi in [-1, 1]``):
+
+  - (C2) ``(1/|E|) int_E v xi^j``, ``j = 0 .. r-4``;
+  - (C3) ``int_E d_nu v xi^j``, ``j = 0 .. r-3``.
+
+- (C4) ``(1/|P|) int_P v m_a``, ``|a| <= r-4`` (scaled monomials of the
+  element).
+- Count: ``(2r - 2) N + (r - 2)(r - 3)/2``; ``3 N`` for ``r = 2``.
+
+Functions
+---------
+
+- ``vertex_lengths(mesh)`` -> ``ndarray (nV,)``: average diameter of
+  the elements sharing each vertex.
+- ``interpolate(mesh, r, exact, gdofs=None)`` -> global degrees of
+  freedom of ``exact``.
+- ``solve_plate(mesh, r, problem, *, tau=1.0, stab="dofi",
+  quad_degree=None)`` -> ``C1Solution``.
+
+  - Boundary unknowns from ``problem.exact``; sparse direct solve.
+  - ``info``: ``stab``, ``tau``, ``n_unknowns``, ``nnz``, ``residual``.
+
+- ``compute_c1_errors(sol, exact, quad_degree=None)`` ->
+  ``C1ErrorRecord``.
+- ``write_c1_csv(path, records)``.
+
+Constant
+--------
+
+- ``STABILIZATIONS = ("dofi", "diagonal")``.
+
+Exact solutions
+---------------
+
+Each provides ``u(x)``, ``grad(x)`` (``(n, 2)``), ``hess(x)``
+(``(n, 2, 2)``) and ``f(x) = Delta^2 u``.
+
+- ``SineSquared()``: ``u = sin^2(pi x) sin^2(pi y)`` (clamped,
+  homogeneous on the unit square).
+- ``PolynomialPlate(degree, seed=0)``: random polynomial (scaled
+  monomials centred at ``(0.5, 0.5)``, ``h = 1``).
+- ``PlateProblem(exact)``: problem with ``f = exact.f``.
+
+Class ``C1Element``
+-------------------
+
+``C1Element(mesh, region, r, hv=None)``; ``ValueError`` if ``r < 2``.
+
+Attributes:
+
+- ``r``, ``m`` (2 or ``r``), ``ell`` (2 or ``r - 2``), ``n_dofs``,
+  ``n_poly`` (``dim P_m``), ``n_vertex``, ``n_c2``, ``n_c3``,
+  ``n_edge``, ``n_cell``.
+- ``basis``: ``ScaledMonomials`` of degree ``m``; ``h``, ``area``,
+  ``hv``.
+- ``edge_maps``: per edge ``(T, Nn)``, coefficients in ``xi^j`` of the
+  trace (degree ``max(r, 3)``) and of ``d_nu v`` (degree
+  ``max(r - 1, 1)``).
+- ``D`` (``n_dofs x n_poly``): degrees of freedom of the monomials.
+- ``H``: ``int m_a m_b``; ``G``: ``int D^2 m_a : D^2 m_b``.
+- ``B`` (``n_poly x n_dofs``): ``a(phi_i, m_a)`` by Green's formula.
+- ``pi_star``: Hessian projection (kernel fixed by the vertex averages
+  of ``v`` and ``grad v``); ``pi = D pi_star``.
+- ``pi_zero_star`` (``n_poly(ell) x n_dofs``): ``L^2`` projection.
+
+Methods:
+
+- ``vertex_dofs(i)``, ``edge_dofs(e)``, ``cell_dofs()``: local indices.
+- ``edge_geometry(e)``: ``(ia, ib, a, b, length, tau, nu, sign)``.
+- ``dof_values_of(fval, fgrad)``, ``dof_values(exact)``.
+- ``consistency()``: ``pi_star^T G pi_star``.
+- ``stabilization(stab="dofi")``: ``(I - pi)^T S0 (I - pi)`` with
+  ``S0 = h^{-2} I`` (``"dofi"``) or ``diag(max(h^{-2}, K_ii))``
+  (``"diagonal"``); ``ValueError`` otherwise.
+- ``stiffness(tau=1.0, stab="dofi")``.
+- ``load(f, quad_degree=None)``: ``pi_zero_star^T int f m``.
+
+Class ``C1Dofs``
+----------------
+
+``C1Dofs(mesh, r)``.
+
+- Numbering: ``3 nV`` vertex unknowns, then ``2r - 5`` per edge (none
+  for ``r = 2``), then ``dim P_{r-4}`` per cell.
+- ``hv``, ``n_dofs``, ``edge_start``, ``cell_start``.
+- ``local_to_global(region)``, ``boundary_dofs()``, ``element(region)``.
+
+Class ``C1Solution``
+--------------------
+
+Dataclass ``(mesh, r, gdofs, u, info)``; ``n_dofs``,
+``element(region)``, ``local_dofs(region)``, ``vertex_values()``.
+
+Class ``C1ErrorRecord``
+-----------------------
+
+Fields: ``r``, ``n_region``, ``n_dofs``, ``h_max``, ``h2_rel``,
+``h1_rel``, ``l2_rel`` (errors of ``Pi^D u_h`` relative to the norms of
+``u``), ``vertex_rel`` (largest vertex error over ``max |u(V)|``);
+``as_dict()``.
+
+Scope
+-----
+
+- Clamped plates only; no ``C^alpha`` or polyharmonic spaces, no
+  nonconforming elements, no 3D.

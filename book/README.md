@@ -148,6 +148,16 @@ Run the scripts from `book/ch15`, `run_mixed.py` first.
 
 Run from the folder (`cd book/ch17; python run_serendipity.py convergence`).
 
+## Chapter 18
+
+| Script | Produces |
+|---|---|
+| `run_c1.py convergence [voronoi\|quads]` | clamped plate, u = sin^2(pi x) sin^2(pi y), C1 elements r = 2 (minimal degree), 3, 4, dofi and diagonal stabilizations, Voronoi and perturbed quadrilaterals, n = 4 ... 64, `output/conv_<family>_r<r>_<stab>.csv` (about 8 minutes per family) |
+| `run_c1.py summary` | patch test, rates against h_max and N^(-1/2), verdicts, ratios of the two stabilizations, `output/c1_summary.txt` |
+| `fig_c1.py` | Figure for Section 18.4, `figs/c1.pdf`; finest-mesh errors and rates, `output/c1_table.txt` |
+
+Run from the folder (`cd book/ch18; python run_c1.py convergence`), `run_c1.py` first.
+
 ## Chapter 20
 
 | Script | Produces |

@@ -1,0 +1,131 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.40, meshmanager 0.0.16, 2026-12-11 14:43
+
+Patch test (n = 8, polynomial of degree m)
+patch voronoi r=2 dofi: largest relative error 2.95e-15
+patch voronoi r=2 diagonal: largest relative error 2.62e-15
+patch voronoi r=3 dofi: largest relative error 5.61e-14
+patch voronoi r=3 diagonal: largest relative error 8.80e-14
+patch voronoi r=4 dofi: largest relative error 3.08e-12
+patch voronoi r=4 diagonal: largest relative error 4.94e-12
+patch quads r=2 dofi: largest relative error 3.98e-15
+patch quads r=2 diagonal: largest relative error 3.75e-15
+patch quads r=3 dofi: largest relative error 5.77e-14
+patch quads r=3 diagonal: largest relative error 5.97e-14
+patch quads r=4 dofi: largest relative error 4.03e-12
+patch quads r=4 diagonal: largest relative error 5.66e-12
+
+Rates between consecutive meshes (n = 4 -> 8 -> 16 -> 32 -> 64) against h_max and against N^(-1/2), N the number of global unknowns
+
+voronoi r=2 dofi: finest mesh 4096 cells, h_max 2.551e-02, unknowns 24582
+    h2_rel     finest 4.112e-02  r_h  0.83  1.24  0.95  0.93  r_N  0.82  1.05  1.00  1.00  (expected 1)
+    h1_rel     finest 4.654e-03  r_h  1.72  1.92  1.58  1.65  r_N  1.70  1.62  1.66  1.78  (expected 2)
+    l2_rel     finest 1.246e-02  r_h  0.72  2.03  1.63  1.78  r_N  0.71  1.72  1.71  1.92  (expected 2)
+    vertex_rel finest 1.270e-02  r_h  0.76  2.08  1.74  1.80  r_N  0.75  1.75  1.84  1.94  (expected -)
+    verdict (r_N, last two meshes): some order differs by more than 0.2
+
+voronoi r=2 diagonal: finest mesh 4096 cells, h_max 2.551e-02, unknowns 24582
+    h2_rel     finest 3.766e-02  r_h  0.89  1.17  0.94  0.92  r_N  0.89  0.99  0.99  0.99  (expected 1)
+    h1_rel     finest 2.156e-03  r_h  2.03  2.10  1.67  1.74  r_N  2.01  1.77  1.76  1.88  (expected 2)
+    l2_rel     finest 5.368e-03  r_h  0.99  2.09  1.66  1.77  r_N  0.98  1.77  1.75  1.91  (expected 2)
+    vertex_rel finest 5.481e-03  r_h  1.03  2.16  1.75  1.79  r_N  1.02  1.83  1.84  1.93  (expected -)
+    verdict (r_N, last two meshes): some order differs by more than 0.2
+voronoi r=2: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        1.10    1.15    1.11    1.10    1.09
+    h1_rel        1.39    1.71    1.89    2.02    2.16
+    l2_rel        1.85    2.20    2.28    2.34    2.32
+    vertex_rel    1.84    2.21    2.32    2.32    2.32
+
+voronoi r=3 dofi: finest mesh 4096 cells, h_max 2.551e-02, unknowns 36871
+    h2_rel     finest 6.816e-04  r_h  2.12  2.52  1.92  1.87  r_N  2.09  2.12  2.02  2.02  (expected 2)
+    h1_rel     finest 2.395e-05  r_h  3.00  3.84  3.47  3.18  r_N  2.95  3.24  3.65  3.43  (expected 3)
+    l2_rel     finest 5.863e-07  r_h  4.06  5.04  4.39  4.11  r_N  3.99  4.25  4.62  4.43  (expected 4)
+    vertex_rel finest 8.090e-07  r_h  2.68  5.58  3.56  3.61  r_N  2.64  4.71  3.74  3.90  (expected -)
+    verdict (r_N, last two meshes): some order differs by more than 0.2
+
+voronoi r=3 diagonal: finest mesh 4096 cells, h_max 2.551e-02, unknowns 36871
+    h2_rel     finest 6.703e-04  r_h  2.10  2.43  1.90  1.87  r_N  2.07  2.05  2.00  2.02  (expected 2)
+    h1_rel     finest 1.193e-05  r_h  3.26  3.91  2.97  2.83  r_N  3.21  3.29  3.12  3.06  (expected 3)
+    l2_rel     finest 3.003e-07  r_h  4.24  5.23  3.80  3.69  r_N  4.17  4.41  3.99  3.98  (expected 4)
+    vertex_rel finest 4.659e-07  r_h  3.48  5.28  3.11  3.83  r_N  3.42  4.45  3.27  4.13  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+voronoi r=3: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        1.10    1.09    1.03    1.02    1.02
+    h1_rel        3.03    3.61    3.75    2.60    2.01
+    l2_rel        3.28    3.70    4.12    2.67    1.95
+    vertex_rel    1.45    2.45    2.05    1.48    1.74
+
+voronoi r=4 dofi: finest mesh 4096 cells, h_max 2.551e-02, unknowns 65545
+    h2_rel     finest 1.646e-05  r_h  2.83  4.00  3.19  3.07  r_N  2.77  3.37  3.36  3.32  (expected 3)
+    h1_rel     finest 1.023e-05  r_h  2.55  4.12  3.62  3.63  r_N  2.49  3.46  3.81  3.91  (expected 4)
+    l2_rel     finest 2.466e-07  r_h  4.03  5.31  4.60  4.57  r_N  3.94  4.47  4.84  4.93  (expected 5)
+    vertex_rel finest 6.036e-08  r_h  4.71  5.67  5.01  5.23  r_N  4.60  4.77  5.27  5.64  (expected -)
+    verdict (r_N, last two meshes): some order differs by more than 0.2
+
+voronoi r=4 diagonal: finest mesh 4096 cells, h_max 2.551e-02, unknowns 65545
+    h2_rel     finest 9.407e-06  r_h  2.96  3.73  2.87  2.80  r_N  2.89  3.14  3.02  3.02  (expected 3)
+    h1_rel     finest 1.955e-07  r_h  3.92  4.84  3.82  3.71  r_N  3.82  4.07  4.01  4.00  (expected 4)
+    l2_rel     finest 3.286e-09  r_h  5.11  6.13  4.80  4.64  r_N  4.99  5.16  5.05  5.01  (expected 5)
+    vertex_rel finest 4.842e-09  r_h  4.39  5.86  4.31  4.87  r_N  4.29  4.93  4.53  5.25  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+voronoi r=4: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        2.94    3.20    2.73    2.15    1.75
+    h1_rel       11.35   28.07   42.67   49.23   52.33
+    l2_rel       18.64   38.17   61.43   71.24   75.06
+    vertex_rel   30.30   24.46   27.29   16.35   12.46
+
+quads r=2 dofi: finest mesh 4096 cells, h_max 3.150e-02, unknowns 12675
+    h2_rel     finest 5.280e-02  r_h  0.68  0.96  1.08  1.04  r_N  0.78  1.02  1.08  1.02  (expected 1)
+    h1_rel     finest 4.627e-03  r_h  1.12  1.62  1.90  2.06  r_N  1.29  1.73  1.91  2.02  (expected 2)
+    l2_rel     finest 1.153e-02  r_h  0.81  1.56  1.93  2.04  r_N  0.94  1.66  1.94  2.00  (expected 2)
+    vertex_rel finest 1.134e-02  r_h  0.85  1.57  1.93  2.09  r_N  0.98  1.67  1.93  2.05  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+
+quads r=2 diagonal: finest mesh 4096 cells, h_max 3.150e-02, unknowns 12675
+    h2_rel     finest 3.935e-02  r_h  0.90  1.00  1.04  1.05  r_N  1.04  1.06  1.04  1.03  (expected 1)
+    h1_rel     finest 1.996e-03  r_h  1.67  1.86  2.02  2.06  r_N  1.92  1.98  2.03  2.02  (expected 2)
+    l2_rel     finest 3.478e-03  r_h  1.31  1.71  2.02  2.06  r_N  1.50  1.82  2.03  2.02  (expected 2)
+    vertex_rel finest 3.460e-03  r_h  1.33  1.73  2.04  2.08  r_N  1.53  1.84  2.05  2.04  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+quads r=2: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        1.15    1.33    1.37    1.34    1.34
+    h1_rel        1.25    1.82    2.14    2.31    2.32
+    l2_rel        1.99    2.78    3.08    3.28    3.32
+    vertex_rel    1.99    2.75    3.06    3.29    3.28
+
+quads r=3 dofi: finest mesh 4096 cells, h_max 3.150e-02, unknowns 20995
+    h2_rel     finest 8.320e-04  r_h  1.93  2.00  2.07  2.08  r_N  2.15  2.09  2.07  2.03  (expected 2)
+    h1_rel     finest 2.339e-05  r_h  2.53  3.43  3.62  3.45  r_N  2.82  3.59  3.60  3.36  (expected 3)
+    l2_rel     finest 6.199e-07  r_h  3.52  4.43  4.64  4.45  r_N  3.92  4.63  4.62  4.34  (expected 4)
+    vertex_rel finest 5.362e-07  r_h  3.52  3.38  3.91  3.32  r_N  3.93  3.53  3.89  3.24  (expected -)
+    verdict (r_N, last two meshes): some order differs by more than 0.2
+
+quads r=3 diagonal: finest mesh 4096 cells, h_max 3.150e-02, unknowns 20995
+    h2_rel     finest 8.195e-04  r_h  1.89  1.99  2.07  2.08  r_N  2.11  2.08  2.06  2.03  (expected 2)
+    h1_rel     finest 1.559e-05  r_h  3.11  3.03  3.16  3.11  r_N  3.47  3.17  3.15  3.04  (expected 3)
+    l2_rel     finest 4.010e-07  r_h  4.08  3.94  4.19  4.10  r_N  4.55  4.12  4.17  4.00  (expected 4)
+    vertex_rel finest 4.473e-07  r_h  1.49  3.19  3.86  3.56  r_N  1.66  3.33  3.84  3.47  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+quads r=3: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        1.05    1.03    1.02    1.02    1.02
+    h1_rel        2.26    3.34    2.55    1.88    1.50
+    l2_rel        2.50    3.66    2.63    1.95    1.55
+    vertex_rel    4.81    1.21    1.07    1.03    1.20
+
+quads r=4 dofi: finest mesh 4096 cells, h_max 3.150e-02, unknowns 41731
+    h2_rel     finest 4.687e-05  r_h  2.76  3.10  3.22  3.19  r_N  2.98  3.19  3.18  3.09  (expected 3)
+    h1_rel     finest 1.399e-05  r_h  2.77  3.63  3.97  4.13  r_N  2.99  3.74  3.92  4.01  (expected 4)
+    l2_rel     finest 3.515e-07  r_h  3.79  4.65  5.00  5.18  r_N  4.10  4.79  4.94  5.03  (expected 5)
+    vertex_rel finest 6.307e-08  r_h  3.94  4.09  4.99  4.57  r_N  4.26  4.21  4.93  4.44  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+
+quads r=4 diagonal: finest mesh 4096 cells, h_max 3.150e-02, unknowns 41731
+    h2_rel     finest 1.449e-05  r_h  3.00  3.06  3.12  3.12  r_N  3.24  3.15  3.08  3.03  (expected 3)
+    h1_rel     finest 2.682e-07  r_h  3.98  4.03  4.14  4.17  r_N  4.30  4.14  4.08  4.05  (expected 4)
+    l2_rel     finest 4.694e-09  r_h  4.87  5.18  5.16  5.24  r_N  5.27  5.33  5.09  5.09  (expected 5)
+    vertex_rel finest 4.899e-09  r_h  6.12  4.44  5.67  4.58  r_N  6.61  4.57  5.59  4.45  (expected -)
+    verdict (r_N, last two meshes): orders as expected
+quads r=4: ratio dofi/diagonal of the errors, n = 4 .. 64
+    h2_rel        3.18    3.74    3.63    3.38    3.23
+    h1_rel       15.34   34.94   45.58   50.79   52.15
+    l2_rel       21.88   45.45   64.85   72.16   74.89
+    vertex_rel    1.47    6.41    8.12   12.73   12.87

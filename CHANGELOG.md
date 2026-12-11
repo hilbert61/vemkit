@@ -3,6 +3,24 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.41] - 2026-12-11
+
+Runs and figure for Chapter 18, Section 18.4 (Step 25b).
+
+### Added
+- `book/ch18/run_c1.py` (`convergence`, `summary`): clamped plate with
+  u = sin^2(pi x) sin^2(pi y), C1 elements r = 2, 3, 4, dofi and
+  diagonal stabilizations, Voronoi and perturbed quadrilateral meshes,
+  n = 4 ... 64; output files in `book/ch18/output/`.
+- `book/ch18/fig_c1.py`, `book/ch18/_style.py`: `figs/c1.pdf`
+  (deflection on the Voronoi mesh with 256 cells, r = 3; H2 and L2
+  errors against h_max, dofi) and `output/c1_table.txt`.
+- The output files were produced with vemkit 0.0.40 (same library code).
+
+### Changed
+- `book/README.md` (Chapter 18 entry), `tests/test_import.py` (expected
+  version 0.0.41).
+
 ## [0.0.40] - 2026-12-11
 
 C^1 virtual elements for the clamped plate (Step 25a, book Chapter 18).

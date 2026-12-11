@@ -3,6 +3,22 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.43] - 2026-12-11
+
+Runs and figure for Chapter 19 (Step 26b).
+
+### Added
+- `book/ch19/run_curved.py` (`degree`, `refinement`, `summary`):
+  Poisson problem on the unit disc, curved boundary (mapped traces) and
+  straight boundary (polygon), k = 1 ... 6 on a fixed mesh and
+  refinement for k = 2, 3; output files in `book/ch19/output/`.
+- `book/ch19/fig_curved.py`, `book/ch19/_style.py`: `figs/curved.pdf`.
+- The output files were produced with vemkit 0.0.42 (same library code).
+
+### Changed
+- `book/README.md` (Chapter 19 entry), `tests/test_import.py` (expected
+  version 0.0.43).
+
 ## [0.0.42] - 2026-12-11
 
 Curved edges with mapped polynomial traces (Step 26a, book Chapter 19).

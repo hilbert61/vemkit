@@ -158,6 +158,17 @@ Run from the folder (`cd book/ch17; python run_serendipity.py convergence`).
 
 Run from the folder (`cd book/ch18; python run_c1.py convergence`), `run_c1.py` first.
 
+## Chapter 19
+
+| Script | Produces |
+|---|---|
+| `run_curved.py degree` | unit disc, u = (1 - x^2 - y^2) e^x, curved boundary (mapped traces) and straight boundary (polygon), disc mesh n = 4 (49 cells), k = 1 ... 6, `output/degree.csv` |
+| `run_curved.py refinement` | n = 2, 4, 8, 16, k = 2, 3, both boundaries, `output/refinement.csv` |
+| `run_curved.py summary` | ratios straight/curved, decrease per degree, rates against h_max and N^(-1/2), `output/curved_summary.txt` |
+| `fig_curved.py` | Figure for Chapter 19, `figs/curved.pdf` (errors against the degree) |
+
+Run from the folder (`cd book/ch19; python run_curved.py degree`), `run_curved.py` first (about 35 seconds in all).
+
 ## Chapter 20
 
 | Script | Produces |

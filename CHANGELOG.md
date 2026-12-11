@@ -3,6 +3,30 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.38] - 2026-12-11
+
+Nodal serendipity space in two dimensions (Step 24a, book Chapter 17).
+
+### Added
+- `vemkit.serendipity`: `count_lines` (number eta_E of lines carrying
+  the edges, optional stingy threshold theta0 on adjacent edges),
+  `SerendipityElement` (matrix D, sigma_D check of property (S),
+  serendipity projection by QR, lifting to the standard element, energy
+  and L2 projections, dofi stiffness, load), `SerendipityDofs` (skeleton
+  unknowns, then the reduced moments element by element),
+  `SerendipitySolution`, `serendipity_local_systems`,
+  `solve_serendipity` (Poisson, optional static condensation) and
+  `serendipity_counts` (unknowns of the enhanced and serendipity spaces,
+  local matrix sizes).
+- `tests/test_serendipity.py` (97 tests): line counts, dimensions,
+  sigma_D near collinear edges, polynomial reproduction, local forms,
+  k = 1 against `LocalElement`, patch tests k = 1-4 on five mesh
+  families with and without condensation, convergence on squares, CSV.
+- `docs/narrative/serendipity.rst`, `docs/reference/serendipity.rst`.
+
+### Changed
+- `tests/test_import.py` (expected version 0.0.38).
+
 ## [0.0.37] - 2026-12-11
 
 Stronger anisotropy in the Chapter 15 runs (Step 22c-1, revision).

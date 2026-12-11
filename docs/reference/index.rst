@@ -23,6 +23,7 @@ This part is the manual for users and developers.
    parabolic
    loads
    mixed
+   serendipity
 
 .. automodule:: vemkit
    :members:

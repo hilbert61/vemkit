@@ -3,6 +3,23 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.39] - 2026-12-11
+
+Runs for Chapter 17, Section 17.7 (Step 24b).
+
+### Added
+- `book/ch17/run_serendipity.py` with the subcommands `convergence`,
+  `counts` and `timing`: enhanced and serendipity spaces on the Voronoi
+  and perturbed quadrilateral meshes of Chapter 15, n = 4 ... 64,
+  k = 2, 3, 4, problem of Section 5.7; output files in
+  `book/ch17/output/`.
+- The output files were produced before the version bump; their header
+  reads vemkit 0.0.38, whose library code is identical to 0.0.39.
+
+### Changed
+- `book/README.md` (Chapter 17 entry), `tests/test_import.py` (expected
+  version 0.0.39).
+
 ## [0.0.38] - 2026-12-11
 
 Nodal serendipity space in two dimensions (Step 24a, book Chapter 17).

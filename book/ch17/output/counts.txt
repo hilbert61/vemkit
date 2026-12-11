@@ -1,0 +1,55 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.38, meshmanager 0.0.16, 2026-12-11 04:45
+
+n = 64; solved matrix = global matrix with the Dirichlet unknowns removed
+
+voronoi: 4096 cells, 12289 edges, 8194 vertices
+  k=2: eta_E in [4, 8]
+    unknowns: enhanced 24579, serendipity 20483 (16.7% fewer), skeleton 20483
+    interior moments: enhanced 4096, serendipity 0
+    sum of squared local sizes: enhanced 687064, serendipity 585628 (ratio 0.852)
+    solved matrix enhanced    full     : size 24093, nonzeros 573965
+    solved matrix enhanced    condensed: size 19997, nonzeros 473979
+    solved matrix serendipity full     : size 19997, nonzeros 473979
+    solved matrix serendipity condensed: size 19997, nonzeros 473979
+  k=3: eta_E in [4, 8]
+    unknowns: enhanced 45060, serendipity 32772 (27.3% fewer), skeleton 32772
+    interior moments: enhanced 12288, serendipity 0
+    sum of squared local sizes: enhanced 1792557, serendipity 1317663 (ratio 0.735)
+    solved matrix enhanced    full     : size 44331, nonzeros 1578367
+    solved matrix enhanced    condensed: size 32043, nonzeros 1109281
+    solved matrix serendipity full     : size 32043, nonzeros 1109281
+    solved matrix serendipity condensed: size 32043, nonzeros 1109281
+  k=4: eta_E in [4, 8]
+    unknowns: enhanced 69637, serendipity 45096 (35.2% fewer), skeleton 45061
+    interior moments: enhanced 24576, serendipity 35
+    sum of squared local sizes: enhanced 3658048, serendipity 2343667 (ratio 0.641)
+    solved matrix enhanced    full     : size 68665, nonzeros 3309923
+    solved matrix enhanced    condensed: size 44089, nonzeros 2008919
+    solved matrix serendipity full     : size 44124, nonzeros 2009750
+    solved matrix serendipity condensed: size 44089, nonzeros 2008919
+
+quads: 4096 cells, 8320 edges, 4225 vertices
+  k=2: eta_E in [4, 4]
+    unknowns: enhanced 16641, serendipity 12545 (24.6% fewer), skeleton 12545
+    interior moments: enhanced 4096, serendipity 0
+    sum of squared local sizes: enhanced 331776, serendipity 262144 (ratio 0.790)
+    solved matrix enhanced    full     : size 16129, nonzeros 253009
+    solved matrix enhanced    condensed: size 12033, nonzeros 184905
+    solved matrix serendipity full     : size 12033, nonzeros 184905
+    solved matrix serendipity condensed: size 12033, nonzeros 184905
+  k=3: eta_E in [4, 4]
+    unknowns: enhanced 33153, serendipity 20865 (37.1% fewer), skeleton 20865
+    interior moments: enhanced 12288, serendipity 0
+    sum of squared local sizes: enhanced 921600, serendipity 589824 (ratio 0.640)
+    solved matrix enhanced    full     : size 32385, nonzeros 771873
+    solved matrix enhanced    condensed: size 20097, nonzeros 446217
+    solved matrix serendipity full     : size 20097, nonzeros 446217
+    solved matrix serendipity condensed: size 20097, nonzeros 446217
+  k=4: eta_E in [4, 4]
+    unknowns: enhanced 53761, serendipity 33281 (38.1% fewer), skeleton 29185
+    interior moments: enhanced 24576, serendipity 4096
+    sum of squared local sizes: enhanced 1982464, serendipity 1183744 (ratio 0.597)
+    solved matrix enhanced    full     : size 52737, nonzeros 1737481
+    solved matrix enhanced    condensed: size 28161, nonzeros 818905
+    solved matrix serendipity full     : size 32257, nonzeros 951521
+    solved matrix serendipity condensed: size 28161, nonzeros 818905

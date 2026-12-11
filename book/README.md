@@ -138,6 +138,16 @@ Run from the folder (`cd book/ch14; python run_adaptive.py`).
 
 Run the scripts from `book/ch15`, `run_mixed.py` first.
 
+## Chapter 17
+
+| Script | Produces |
+|---|---|
+| `run_serendipity.py convergence` | Section 5.7 problem, enhanced and serendipity spaces, Voronoi and perturbed quadrilaterals, n = 4 ... 64, k = 2, 3, 4, `output/conv_<family>_k<k>_<space>.csv` and `output/serendipity_summary.txt` (orders, error and unknown ratios, patch test; about 7 minutes) |
+| `run_serendipity.py counts` | n = 64: unknowns, interior moments, local matrix sizes, size and nonzeros of the solved matrices with and without condensation, `output/counts.txt` (about 6 minutes) |
+| `run_serendipity.py timing` | n = 64: stage timings (local matrices, assembly or condensation, solve), one thread, 5 repetitions after a warm-up, `output/timing.txt` and `output/timing.csv` (about 40 minutes; run it alone) |
+
+Run from the folder (`cd book/ch17; python run_serendipity.py convergence`).
+
 ## Chapter 20
 
 | Script | Produces |

@@ -1,0 +1,31 @@
+# python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.38, meshmanager 0.0.16, 2026-12-11 04:53
+# processor: Intel(R) Xeon(R) Processor @ 2.10GHz; threads: OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1
+# n = 64; one warm-up run, then 5 repetitions; median [min, max] in seconds
+# stages: (a) local matrices and loads, (b) assembly or condensation, (c) Dirichlet elimination, solve, recovery
+
+voronoi k=2 enhanced    full     : (a) 10.957 [10.256, 11.175] cpu 10.862  (b) 0.053 [0.051, 0.054] cpu 0.052  (c) 0.473 [0.461, 0.477] cpu 0.469  total 11.470  (vertex values vs full system 0.0e+00)
+voronoi k=2 enhanced    condensed: (a) 10.675 [9.666, 11.012] cpu 10.573  (b) 0.174 [0.135, 0.186] cpu 0.174  (c) 0.422 [0.351, 0.428] cpu 0.421  total 11.271  (vertex values vs full system 3.9e-14)
+voronoi k=2 serendipity full     : (a) 12.315 [11.778, 13.018] cpu 12.195  (b) 0.049 [0.046, 0.053] cpu 0.049  (c) 0.408 [0.385, 0.420] cpu 0.408  total 12.770  (vertex values vs full system 0.0e+00)
+voronoi k=2 serendipity condensed: (a) 12.244 [11.254, 12.394] cpu 12.149  (b) 0.050 [0.042, 0.052] cpu 0.049  (c) 0.399 [0.340, 0.421] cpu 0.398  total 12.659  (vertex values vs full system 0.0e+00)
+voronoi k=3 enhanced    full     : (a) 12.243 [11.167, 12.577] cpu 12.186  (b) 0.096 [0.081, 0.108] cpu 0.096  (c) 1.276 [1.167, 1.285] cpu 1.267  total 13.549  (vertex values vs full system 0.0e+00)
+voronoi k=3 enhanced    condensed: (a) 11.857 [11.648, 12.486] cpu 11.808  (b) 0.234 [0.232, 0.249] cpu 0.234  (c) 1.156 [1.134, 1.190] cpu 1.154  total 13.296  (vertex values vs full system 6.8e-14)
+voronoi k=3 serendipity full     : (a) 13.638 [13.627, 14.173] cpu 13.572  (b) 0.078 [0.077, 0.079] cpu 0.078  (c) 1.153 [1.120, 1.181] cpu 1.143  total 14.891  (vertex values vs full system 0.0e+00)
+voronoi k=3 serendipity condensed: (a) 13.870 [13.616, 14.225] cpu 13.788  (b) 0.078 [0.076, 0.081] cpu 0.078  (c) 1.188 [1.151, 1.266] cpu 1.173  total 15.136  (vertex values vs full system 0.0e+00)
+voronoi k=4 enhanced    full     : (a) 14.552 [14.040, 15.040] cpu 14.438  (b) 0.174 [0.152, 0.186] cpu 0.174  (c) 3.005 [2.936, 3.106] cpu 2.964  total 17.703  (vertex values vs full system 0.0e+00)
+voronoi k=4 enhanced    condensed: (a) 14.246 [13.967, 14.458] cpu 14.164  (b) 0.293 [0.282, 0.315] cpu 0.292  (c) 2.793 [2.729, 2.918] cpu 2.764  total 17.258  (vertex values vs full system 1.4e-12)
+voronoi k=4 serendipity full     : (a) 15.999 [15.802, 16.185] cpu 15.901  (b) 0.124 [0.105, 0.135] cpu 0.123  (c) 3.063 [2.993, 3.165] cpu 3.030  total 19.284  (vertex values vs full system 0.0e+00)
+voronoi k=4 serendipity condensed: (a) 15.725 [15.088, 16.209] cpu 15.618  (b) 0.140 [0.124, 0.140] cpu 0.139  (c) 3.557 [3.205, 3.829] cpu 3.533  total 19.464  (vertex values vs full system 6.9e-10)
+
+quads k=2 enhanced    full     : (a) 8.379 [8.151, 8.419] cpu 8.304  (b) 0.033 [0.028, 0.034] cpu 0.033  (c) 0.115 [0.108, 0.117] cpu 0.114  total 8.528  (vertex values vs full system 0.0e+00)
+quads k=2 enhanced    condensed: (a) 8.718 [8.364, 8.954] cpu 8.664  (b) 0.154 [0.121, 0.162] cpu 0.154  (c) 0.107 [0.103, 0.113] cpu 0.106  total 8.993  (vertex values vs full system 2.6e-14)
+quads k=2 serendipity full     : (a) 9.800 [9.436, 10.054] cpu 9.742  (b) 0.032 [0.026, 0.036] cpu 0.032  (c) 0.100 [0.080, 0.114] cpu 0.100  total 9.905  (vertex values vs full system 0.0e+00)
+quads k=2 serendipity condensed: (a) 9.416 [8.963, 10.088] cpu 9.354  (b) 0.031 [0.030, 0.033] cpu 0.031  (c) 0.098 [0.098, 0.099] cpu 0.098  total 9.545  (vertex values vs full system 0.0e+00)
+quads k=3 enhanced    full     : (a) 9.561 [9.155, 9.740] cpu 9.508  (b) 0.049 [0.048, 0.051] cpu 0.048  (c) 0.352 [0.344, 0.362] cpu 0.350  total 9.956  (vertex values vs full system 0.0e+00)
+quads k=3 enhanced    condensed: (a) 9.822 [9.394, 9.914] cpu 9.729  (b) 0.190 [0.143, 0.230] cpu 0.190  (c) 0.327 [0.257, 0.337] cpu 0.327  total 10.314  (vertex values vs full system 1.7e-13)
+quads k=3 serendipity full     : (a) 11.122 [10.488, 11.264] cpu 11.028  (b) 0.041 [0.035, 0.042] cpu 0.040  (c) 0.312 [0.266, 0.319] cpu 0.310  total 11.483  (vertex values vs full system 0.0e+00)
+quads k=3 serendipity condensed: (a) 11.516 [11.005, 11.671] cpu 11.382  (b) 0.042 [0.036, 0.054] cpu 0.042  (c) 0.327 [0.253, 0.334] cpu 0.324  total 11.885  (vertex values vs full system 0.0e+00)
+quads k=4 enhanced    full     : (a) 11.763 [10.508, 12.028] cpu 11.605  (b) 0.077 [0.074, 0.079] cpu 0.076  (c) 1.003 [0.839, 1.028] cpu 0.992  total 12.747  (vertex values vs full system 0.0e+00)
+quads k=4 enhanced    condensed: (a) 11.308 [11.005, 11.576] cpu 11.213  (b) 0.204 [0.164, 0.221] cpu 0.204  (c) 0.870 [0.839, 0.888] cpu 0.868  total 12.314  (vertex values vs full system 2.5e-12)
+quads k=4 serendipity full     : (a) 12.880 [12.359, 13.100] cpu 12.811  (b) 0.056 [0.053, 0.058] cpu 0.056  (c) 0.740 [0.673, 0.770] cpu 0.736  total 13.606  (vertex values vs full system 0.0e+00)
+quads k=4 serendipity condensed: (a) 13.264 [12.020, 13.333] cpu 13.133  (b) 0.205 [0.197, 0.217] cpu 0.205  (c) 0.882 [0.841, 0.926] cpu 0.877  total 14.344  (vertex values vs full system 1.0e-13)
+

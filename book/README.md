@@ -235,5 +235,6 @@ and can be started in parallel; `summary` reads their output.
 | `run_eigen.py convergence` | Maxwell eigenproblem on the unit square, zero tangential trace, edge space of `vemkit.edge2d`, Voronoi and perturbed quadrilaterals, n = 4 ... 64, k = 1, 2, tau = 1; twelve smallest positive eigenvalues and their relative errors, dense checks for n = 4, 8; `output/conv_<family>_k<k>.csv` |
 | `run_eigen.py tau` | stabilization factor tau = 1e-3 ... 1e3 on the meshes with n = 16; number of eigenvalues below 10.5 pi^2, monotonicity in tau; `output/tau_<family>_k<k>.csv` |
 | `run_eigen.py summary` | orders against h_max and N^(-1/2), checks, `output/eigen_summary.txt` |
+| `fig_eigen.py` | Figure for Chapter 25, `figs/eigen.pdf` (errors against N; eigenvalues below 10.5 pi^2 against tau) |
 
 Run from the folder (`cd book/ch25; python run_eigen.py tau`); `summary` needs the two other runs.

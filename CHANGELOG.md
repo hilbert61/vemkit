@@ -3,6 +3,20 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.46] - 2026-12-12
+
+Figure for Chapter 25 (Step 27c).
+
+### Added
+- `book/ch25/fig_eigen.py`, `book/ch25/_style.py`: `figs/eigen.pdf`,
+  (a) largest relative error of the twelve smallest eigenvalues against
+  the number of unknowns, (b) number of discrete eigenvalues below
+  10.5 pi^2 against the stabilization factor tau.
+
+### Changed
+- `book/README.md` (Chapter 25 entry), `tests/test_import.py`
+  (expected version 0.0.46).
+
 ## [0.0.45] - 2026-12-12
 
 Runs for Chapter 25: the two-dimensional Maxwell eigenproblem (Step

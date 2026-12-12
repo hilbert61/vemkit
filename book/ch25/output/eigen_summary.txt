@@ -1,0 +1,76 @@
+== convergence voronoi k = 1  (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:35)
+  n =  4: N =    116, h_max = 0.3874, max rel err = 2.6268e-01; certified=True, below 10.5 pi^2: 8, dense zeros 101 (dim V^n_h0 101), dense positives 15 (expected 15), dense-sparse 1.0e-14
+  n =  8: N =    520, h_max = 0.1994, max rel err = 1.3805e-01; certified=True, below 10.5 pi^2: 10, dense zeros 457 (dim V^n_h0 457), dense positives 63 (expected 63), dense-sparse 5.8e-14
+  n = 16: N =   2186, h_max = 0.1116, max rel err = 3.3631e-02; certified=True, below 10.5 pi^2: 12
+  n = 32: N =   8976, h_max = 0.0539, max rel err = 8.4522e-03; certified=True, below 10.5 pi^2: 12
+  n = 64: N =  36380, h_max = 0.0255, max rel err = 2.0370e-03; certified=True, below 10.5 pi^2: 12
+  orders of max rel err vs h_max: 0.97, 2.43, 1.90, 1.90
+  orders of max rel err vs N^-1/2: 0.86, 1.97, 1.96, 2.03
+  orders of rel err of lambda_1 vs N^-1/2: 1.87, 1.96, 2.01, 1.96
+  orders of rel err of lambda_12 vs N^-1/2: 0.81, 1.97, 1.96, 2.03
+  meshes n = [4, 8, 16, 32, 64]
+== convergence voronoi k = 2  (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:46)
+  n =  4: N =    230, h_max = 0.3874, max rel err = 4.8419e-02; certified=True, below 10.5 pi^2: 12, dense zeros 183 (dim V^n_h0 183), dense positives 47 (expected 47), dense-sparse 1.5e-13
+  n =  8: N =   1004, h_max = 0.1994, max rel err = 4.3112e-03; certified=True, below 10.5 pi^2: 12, dense zeros 813 (dim V^n_h0 813), dense positives 191 (expected 191), dense-sparse 2.6e-13
+  n = 16: N =   4175, h_max = 0.1116, max rel err = 2.7328e-04; certified=True, below 10.5 pi^2: 12
+  n = 32: N =  17048, h_max = 0.0539, max rel err = 1.7656e-05; certified=True, below 10.5 pi^2: 12
+  n = 64: N =  68906, h_max = 0.0255, max rel err = 1.0772e-06; certified=True, below 10.5 pi^2: 12
+  orders of max rel err vs h_max: 3.64, 4.75, 3.76, 3.74
+  orders of max rel err vs N^-1/2: 3.28, 3.87, 3.89, 4.00
+  orders of rel err of lambda_1 vs N^-1/2: 3.56, 3.78, 3.98, 3.97
+  orders of rel err of lambda_12 vs N^-1/2: 3.28, 3.87, 3.89, 4.00
+  meshes n = [4, 8, 16, 32, 64]
+== convergence quads k = 1  (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:48)
+  n =  4: N =     96, h_max = 0.4614, max rel err = 3.6774e-01; certified=True, below 10.5 pi^2: 8, dense zeros 81 (dim V^n_h0 81), dense positives 15 (expected 15), dense-sparse 5.4e-15
+  n =  8: N =    416, h_max = 0.2345, max rel err = 1.4058e-01; certified=True, below 10.5 pi^2: 10, dense zeros 353 (dim V^n_h0 353), dense positives 63 (expected 63), dense-sparse 1.7e-14
+  n = 16: N =   1728, h_max = 0.1192, max rel err = 3.4101e-02; certified=True, below 10.5 pi^2: 12
+  n = 32: N =   7040, h_max = 0.0612, max rel err = 8.7692e-03; certified=True, below 10.5 pi^2: 12
+  n = 64: N =  28416, h_max = 0.0315, max rel err = 2.1960e-03; certified=True, below 10.5 pi^2: 12
+  orders of max rel err vs h_max: 1.42, 2.09, 2.04, 2.08
+  orders of max rel err vs N^-1/2: 1.31, 1.99, 1.93, 1.98
+  orders of rel err of lambda_1 vs N^-1/2: 1.95, 1.90, 1.98, 1.98
+  orders of rel err of lambda_12 vs N^-1/2: 1.31, 1.99, 1.93, 1.98
+  meshes n = [4, 8, 16, 32, 64]
+== convergence quads k = 2  (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:55)
+  n =  4: N =    200, h_max = 0.4614, max rel err = 5.4786e-02; certified=True, below 10.5 pi^2: 10, dense zeros 153 (dim V^n_h0 153), dense positives 47 (expected 47), dense-sparse 3.0e-14
+  n =  8: N =    848, h_max = 0.2345, max rel err = 4.6545e-03; certified=True, below 10.5 pi^2: 12, dense zeros 657 (dim V^n_h0 657), dense positives 191 (expected 191), dense-sparse 1.4e-13
+  n = 16: N =   3488, h_max = 0.1192, max rel err = 3.1872e-04; certified=True, below 10.5 pi^2: 12
+  n = 32: N =  14144, h_max = 0.0612, max rel err = 2.0873e-05; certified=True, below 10.5 pi^2: 12
+  n = 64: N =  56960, h_max = 0.0315, max rel err = 1.3136e-06; certified=True, below 10.5 pi^2: 12
+  orders of max rel err vs h_max: 3.64, 3.96, 4.09, 4.16
+  orders of max rel err vs N^-1/2: 3.41, 3.79, 3.89, 3.97
+  orders of rel err of lambda_1 vs N^-1/2: 3.48, 3.76, 3.90, 3.96
+  orders of rel err of lambda_12 vs N^-1/2: 3.41, 3.79, 3.89, 3.97
+  meshes n = [4, 8, 16, 32, 64]
+== tau scan voronoi k = 1, n = 16 (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:56)
+  tau =    1e-03: below 10.5 pi^2:  12, certified=True, nonincreasing=, rel lambda_1 = +3.234e-03, rel lambda_12 = +3.583e-02
+  tau =    1e-02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.218e-03, rel lambda_12 = +3.450e-02
+  tau =    1e-01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.215e-03, rel lambda_12 = +3.418e-02
+  tau =    1e+00: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.210e-03, rel lambda_12 = +3.363e-02
+  tau =    1e+01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.174e-03, rel lambda_12 = +2.971e-02
+  tau =    1e+02: below 10.5 pi^2:  67, certified=True, nonincreasing=True, rel lambda_1 = +2.850e-03, rel lambda_12 = -5.211e-01
+  tau =    1e+03: below 10.5 pi^2: 200, certified=True, nonincreasing=True, rel lambda_1 = -5.848e-01, rel lambda_12 = -9.394e-01
+== tau scan voronoi k = 2, n = 16 (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:58)
+  tau =    1e-03: below 10.5 pi^2:  12, certified=True, nonincreasing=, rel lambda_1 = +2.629e-06, rel lambda_12 = +2.762e-04
+  tau =    1e-02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.628e-06, rel lambda_12 = +2.756e-04
+  tau =    1e-01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.628e-06, rel lambda_12 = +2.748e-04
+  tau =    1e+00: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.627e-06, rel lambda_12 = +2.733e-04
+  tau =    1e+01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.622e-06, rel lambda_12 = +2.672e-04
+  tau =    1e+02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.589e-06, rel lambda_12 = +2.253e-04
+  tau =    1e+03: below 10.5 pi^2:  46, certified=True, nonincreasing=True, rel lambda_1 = +2.363e-06, rel lambda_12 = -4.424e-01
+== tau scan quads k = 1, n = 16 (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:58)
+  tau =    1e-03: below 10.5 pi^2:  12, certified=True, nonincreasing=, rel lambda_1 = +3.502e-03, rel lambda_12 = +3.554e-02
+  tau =    1e-02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.502e-03, rel lambda_12 = +3.516e-02
+  tau =    1e-01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.502e-03, rel lambda_12 = +3.496e-02
+  tau =    1e+00: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.500e-03, rel lambda_12 = +3.410e-02
+  tau =    1e+01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.495e-03, rel lambda_12 = +3.190e-02
+  tau =    1e+02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.486e-03, rel lambda_12 = +2.976e-02
+  tau =    1e+03: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +3.478e-03, rel lambda_12 = +2.874e-02
+== tau scan quads k = 2, n = 16 (python 3.13.18, numpy 2.5.3, scipy 1.18.1, vemkit 0.0.45, meshmanager 0.0.16, 2026-12-12 01:58)
+  tau =    1e-03: below 10.5 pi^2:  12, certified=True, nonincreasing=, rel lambda_1 = +2.670e-06, rel lambda_12 = +3.238e-04
+  tau =    1e-02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.670e-06, rel lambda_12 = +3.220e-04
+  tau =    1e-01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.670e-06, rel lambda_12 = +3.207e-04
+  tau =    1e+00: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.669e-06, rel lambda_12 = +3.187e-04
+  tau =    1e+01: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.669e-06, rel lambda_12 = +3.134e-04
+  tau =    1e+02: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.668e-06, rel lambda_12 = +3.072e-04
+  tau =    1e+03: below 10.5 pi^2:  12, certified=True, nonincreasing=True, rel lambda_1 = +2.668e-06, rel lambda_12 = +3.053e-04

@@ -27,3 +27,4 @@ implemented in the package. It grows with the code.
    serendipity
    c1
    curved
+   edge2d

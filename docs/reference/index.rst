@@ -26,6 +26,7 @@ This part is the manual for users and developers.
    serendipity
    c1
    curved
+   edge2d
 
 .. automodule:: vemkit
    :members:

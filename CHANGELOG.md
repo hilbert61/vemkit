@@ -3,6 +3,32 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.44] - 2026-12-12
+
+Two-dimensional edge virtual elements (Step 27a, book Section 16.2 and
+Chapter 25).
+
+### Added
+- `vemkit.edge2d`: `EdgeLocalElement2D` (edge space of degree k >= 1
+  with tangential, x* and rotation moments; exact rotation; L2
+  projections onto [P_k]^2 and [P_{k+1}]^2 through the Koszul
+  decomposition and the Green formula; stiffness, mass consistency and
+  the stabilization of Beirao da Veiga-Mascotto-Meng, mass with factor
+  tau; interpolant), `edge_global_map`, `assemble_edge2d`
+  (`EdgeSystem2D` with K, Mc, Ms and the unknowns of V^e_{h,0}),
+  `edge_interpolant`, `edge_dimension`, `nodal_dimension`,
+  `nodal_free_dofs`, `nodal_interpolant`, `discrete_gradient`.
+- `tests/test_edge2d.py` (31 tests): dimensions, projections on
+  polynomials and their nesting, rotation, mass consistency, rank and
+  definiteness, scaling, orientation of shared faces, discrete gradient
+  on polynomials, exact sequence (K G = 0 and ranks), zero and positive
+  eigenvalue counts, first eigenvalues on the unit square, monotonicity
+  in tau.
+- `docs/narrative/edge2d.rst`, `docs/reference/edge2d.rst`.
+
+### Changed
+- `tests/test_import.py` (expected version 0.0.44).
+
 ## [0.0.43] - 2026-12-11
 
 Runs and figure for Chapter 19 (Step 26b).

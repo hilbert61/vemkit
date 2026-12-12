@@ -3,6 +3,25 @@
 All notable changes to `vemkit` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.45] - 2026-12-12
+
+Runs for Chapter 25: the two-dimensional Maxwell eigenproblem (Step
+27b).
+
+### Added
+- `book/ch25/run_eigen.py` (`convergence`, `tau`, `summary`): unit
+  square, zero tangential trace, eps = mu = 1, edge space of
+  `vemkit.edge2d`; Voronoi and perturbed quadrilateral meshes,
+  n = 4 ... 64, k = 1, 2, tau = 1; tau = 1e-3 ... 1e3 on the meshes with
+  n = 16; shift-invert `eigsh` at 5.5 pi^2, certified by the presence of
+  a zero eigenvalue among the returned values; dense checks and counts
+  of zero and positive eigenvalues for n = 4, 8; output files in
+  `book/ch25/output/`.
+
+### Changed
+- `book/README.md` (Chapter 25 entry), `tests/test_import.py`
+  (expected version 0.0.45).
+
 ## [0.0.44] - 2026-12-12
 
 Two-dimensional edge virtual elements (Step 27a, book Section 16.2 and
